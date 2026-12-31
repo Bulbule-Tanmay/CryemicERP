@@ -143,6 +143,7 @@ export default function LoginPage() {
             <Button type="submit" disabled={submitting} className="w-full">
               {submitting ? en.login.submitting : en.login.submit}
             </Button>
+            <p className="text-center text-[12px] text-[#64748B]">{en.login.forgotPassword}</p>
           </form>
         </Card>
 

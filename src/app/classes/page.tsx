@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
+import { PromoteStudents } from "@/components/PromoteStudents";
 import { useAuth } from "@/components/AuthProvider";
 import { TableSkeleton } from "@/components/Skeleton";
 import { Button, Card, EmptyState, Input, ListRow, PageTitle } from "@/components/ui";
@@ -283,6 +284,9 @@ export default function ClassesPage() {
             )}
           </div>
         </Card>
+        {schoolId ? (
+          <PromoteStudents schoolId={schoolId} years={years} classes={classes} sections={sections} />
+        ) : null}
       </div>
     </AppShell>
   );

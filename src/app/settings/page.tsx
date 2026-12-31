@@ -224,6 +224,19 @@ export default function SettingsPage() {
     setStatusMsg(en.settings.passwordResetDone);
   }
 
+  async function updateUser(profileId: string, changes: { full_name?: string; active?: boolean }) {
+    setError(null);
+    const { error: updErr } = await getSupabaseClient()
+      .from("profiles")
+      .update(changes)
+      .eq("id", profileId);
+    if (updErr) {
+      setError(updErr.message);
+      return;
+    }
+    await loadSettingsData();
+  }
+
   const totalPages = Math.max(1, Math.ceil(usersTotal / PAGE_SIZE));
 
   return (
@@ -438,8 +451,31 @@ export default function SettingsPage() {
                     <span className="font-medium text-[#0F172A]">{u.full_name}</span>{" "}
                     <span className="text-[12px] text-[#64748B]">
                       @{u.username} · {en.roles[u.role]}
+                      {u.active ? "" : ` · ${en.settings.inactive}`}
                     </span>
                   </div>
+                  <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      const name = window.prompt(en.settings.editNamePrompt, u.full_name)?.trim();
+                      if (name) void updateUser(u.id, { full_name: name });
+                    }}
+                    className="h-8 px-3 text-[12px]"
+                  >
+                    {en.settings.editName}
+                  </Button>
+                  {u.user_id !== data?.profile.user_id ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => void updateUser(u.id, { active: !u.active })}
+                      className="h-8 px-3 text-[12px]"
+                    >
+                      {u.active ? en.settings.deactivate : en.settings.activate}
+                    </Button>
+                  ) : null}
                   <Button
                     type="button"
                     variant="secondary"
@@ -448,6 +484,7 @@ export default function SettingsPage() {
                   >
                     {en.settings.resetPassword}
                   </Button>
+                  </div>
                 </ListRow>
               ))
             )}

@@ -13,6 +13,12 @@ export interface ParsedStudentRow {
   address: string;
   phone: string;
   admission_date: string;
+  gr_no: string;
+  mother_name: string;
+  category: string;
+  previous_school: string;
+  pen: string;
+  apaar_id: string;
   class_name: string;
   section_name: string;
   roll_no: string;
@@ -140,6 +146,12 @@ export function parseStudentImportRows(
       address: strVal(normalized, "address"),
       phone: strVal(normalized, "phone", "mobile"),
       admission_date,
+      gr_no: strVal(normalized, "gr_no", "register_no", "general_register_no"),
+      mother_name: strVal(normalized, "mother_name"),
+      category: strVal(normalized, "category"),
+      previous_school: strVal(normalized, "previous_school"),
+      pen: strVal(normalized, "pen"),
+      apaar_id: strVal(normalized, "apaar_id", "apaar"),
       class_name,
       section_name: strVal(normalized, "section", "section_name"),
       roll_no: strVal(normalized, "roll_no", "roll"),

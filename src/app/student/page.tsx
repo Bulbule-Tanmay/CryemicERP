@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
+import { StudentPlacement } from "@/components/StudentPlacement";
 import { useAuth } from "@/components/AuthProvider";
 import { TableSkeleton } from "@/components/Skeleton";
 import { Button, Card, EmptyState, Input, ListRow, PageTitle } from "@/components/ui";
@@ -23,6 +24,13 @@ interface StudentDetail {
   phone: string;
   admission_date: string;
   photo_path: string | null;
+  status: "active" | "left" | "inactive";
+  gr_no: string;
+  mother_name: string;
+  category: string;
+  previous_school: string;
+  pen: string;
+  apaar_id: string;
 }
 
 interface Guardian {
@@ -74,7 +82,7 @@ function StudentProfileInner() {
       const { data: st, error: stErr } = await supabase
         .from("students")
         .select(
-          "id, school_id, admission_no, first_name, middle_name, last_name, gender, dob, address, phone, admission_date, photo_path"
+          "id, school_id, admission_no, first_name, middle_name, last_name, gender, dob, address, phone, admission_date, photo_path, status, gr_no, mother_name, category, previous_school, pen, apaar_id"
         )
         .eq("id", studentId)
         .eq("school_id", schoolId)
@@ -134,6 +142,12 @@ function StudentProfileInner() {
         gender: student.gender,
         phone: student.phone,
         address: student.address,
+        gr_no: student.gr_no.trim(),
+        mother_name: student.mother_name.trim(),
+        category: student.category.trim(),
+        previous_school: student.previous_school.trim(),
+        pen: student.pen.trim(),
+        apaar_id: student.apaar_id.trim(),
       })
       .eq("id", student.id);
     if (updErr) {
@@ -277,6 +291,18 @@ function StudentProfileInner() {
             value={student.address}
             onChange={(e) => setStudent({ ...student, address: e.target.value })}
           />
+          {(["gr_no", "mother_name", "category", "previous_school", "pen", "apaar_id"] as const).map(
+            (key) => (
+              <Input
+                key={key}
+                label={en.studentProfile[key]}
+                type="text"
+                disabled={!canEdit}
+                value={student[key]}
+                onChange={(e) => setStudent({ ...student, [key]: e.target.value })}
+              />
+            )
+          )}
           {canEdit ? (
             <>
               <div className="sm:col-span-2">
@@ -297,6 +323,15 @@ function StudentProfileInner() {
           ) : null}
         </form>
       </Card>
+
+      {data?.profile.role === "school_admin" && schoolId ? (
+        <StudentPlacement
+          schoolId={schoolId}
+          studentId={student.id}
+          status={student.status}
+          onSaved={loadStudent}
+        />
+      ) : null}
 
       {canEdit ? (
         <>

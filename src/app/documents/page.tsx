@@ -31,6 +31,9 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 interface StudentOption {
   id: string;
   admission_no: string;
+  gr_no: string;
+  mother_name: string;
+  previous_school: string;
   first_name: string;
   middle_name: string;
   last_name: string;
@@ -155,7 +158,7 @@ export default function DocumentsPage() {
       const { data: rows } = await supabase
         .from("students")
         .select(
-          "id, admission_no, first_name, middle_name, last_name, dob, admission_date, phone, address"
+          "id, admission_no, first_name, middle_name, last_name, dob, admission_date, phone, address, gr_no, mother_name, previous_school"
         )
         .eq("school_id", schoolId)
         .or(`admission_no.ilike.%${q}%,first_name.ilike.%${q}%,last_name.ilike.%${q}%`)
@@ -195,7 +198,9 @@ export default function DocumentsPage() {
     setFieldValues({
       student_name: fullName,
       admission_no: st.admission_no,
-      register_no: st.admission_no,
+      register_no: st.gr_no || st.admission_no,
+      mother_name: st.mother_name,
+      previous_school: st.previous_school,
       dob: st.dob,
       dob_in_words: dobToWords(st.dob),
       admission_date: st.admission_date,
