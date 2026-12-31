@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
+import { Button, Card, PageTitle } from "@/components/ui";
 import { en } from "@/i18n/en";
 import { getSupabaseClient } from "@/lib/supabase/client";
 
@@ -18,17 +19,25 @@ export default function ExportPage() {
     setError(null);
     try {
       const supabase = getSupabaseClient();
-      const [students, enrollments, guardians, issued_documents, attendance, leave_requests, notices, consents] =
-        await Promise.all([
-          supabase.from("students").select("*").eq("school_id", school.id),
-          supabase.from("enrollments").select("*").eq("school_id", school.id),
-          supabase.from("guardians").select("*").eq("school_id", school.id),
-          supabase.from("issued_documents").select("*").eq("school_id", school.id),
-          supabase.from("attendance").select("*").eq("school_id", school.id),
-          supabase.from("leave_requests").select("*").eq("school_id", school.id),
-          supabase.from("notices").select("*").eq("school_id", school.id),
-          supabase.from("consents").select("*").eq("school_id", school.id),
-        ]);
+      const [
+        students,
+        enrollments,
+        guardians,
+        issued_documents,
+        attendance,
+        leave_requests,
+        notices,
+        consents,
+      ] = await Promise.all([
+        supabase.from("students").select("*").eq("school_id", school.id),
+        supabase.from("enrollments").select("*").eq("school_id", school.id),
+        supabase.from("guardians").select("*").eq("school_id", school.id),
+        supabase.from("issued_documents").select("*").eq("school_id", school.id),
+        supabase.from("attendance").select("*").eq("school_id", school.id),
+        supabase.from("leave_requests").select("*").eq("school_id", school.id),
+        supabase.from("notices").select("*").eq("school_id", school.id),
+        supabase.from("consents").select("*").eq("school_id", school.id),
+      ]);
 
       const payload = {
         exported_at: new Date().toISOString(),
@@ -59,20 +68,23 @@ export default function ExportPage() {
 
   return (
     <AppShell>
-      <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-lg font-semibold text-slate-900">{en.dataExport.title}</h1>
-        <p className="text-sm text-slate-600">{en.dataExport.description}</p>
-        {error ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
-        ) : null}
-        <button
-          type="button"
-          disabled={exporting || !school}
-          onClick={() => void handleExport()}
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-        >
-          {exporting ? en.common.loading : en.dataExport.downloadButton}
-        </button>
+      <div className="space-y-6">
+        <PageTitle title={en.dataExport.title} subtitle={en.dataExport.description} />
+
+        <Card className="space-y-4">
+          {error ? (
+            <p className="rounded-lg bg-[#FEF2F2] px-3 py-2 text-[13px] font-medium text-[#B91C1C]">
+              {error}
+            </p>
+          ) : null}
+          <Button
+            type="button"
+            disabled={exporting || !school}
+            onClick={() => void handleExport()}
+          >
+            {exporting ? en.common.loading : en.dataExport.downloadButton}
+          </Button>
+        </Card>
       </div>
     </AppShell>
   );

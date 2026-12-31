@@ -6,6 +6,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { TableSkeleton } from "@/components/Skeleton";
 import {
   Button,
+  Card,
   EmptyState,
   Input,
   ListRow,
@@ -221,7 +222,7 @@ export default function AttendancePage() {
         {error ? (
           <p
             role="alert"
-            className="rounded-[8px] bg-[#FDE8E9] px-4 py-3 text-[13px] font-semibold text-[#A8202B]"
+            className="rounded-lg bg-[#FEF2F2] px-4 py-3 text-[13px] font-medium text-[#B91C1C]"
           >
             {error}
           </p>
@@ -230,139 +231,141 @@ export default function AttendancePage() {
         {statusMsg ? (
           <p
             role="status"
-            className="rounded-[8px] bg-[#EEF0F4] px-4 py-3 text-[13px] font-semibold text-[#14213D]"
+            className="rounded-lg bg-[#EFF6FF] px-4 py-3 text-[13px] font-medium text-[#1D4ED8]"
           >
             {statusMsg}
           </p>
         ) : null}
 
-        {isParent ? (
-          <>
-            {loading ? (
-              <TableSkeleton rows={6} />
-            ) : parentRows.length === 0 ? (
-              <EmptyState title={en.common.empty} />
-            ) : (
-              <div>
-                {parentRows.map((r) => (
-                  <ListRow key={r.id} className="flex items-center justify-between gap-3">
-                    <span className="text-[15px] tabular-nums text-[#14213D]">
-                      {r.attendance_date}
-                    </span>
-                    <span
-                      className={`rounded-full px-3 py-1 text-[13px] font-semibold ${PARENT_BADGE[r.status]}`}
-                    >
-                      {en.attendance[r.status]}
-                    </span>
-                  </ListRow>
-                ))}
-              </div>
-            )}
-
-            <div className="flex items-center justify-between pt-2 text-[13px] text-[#666D7A]">
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={page === 0}
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-              >
-                {en.common.previous}
-              </Button>
-              <span>
-                {en.common.pageOf} {page + 1} {en.common.of} {totalPages}
-              </span>
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={page + 1 >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                {en.common.next}
-              </Button>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Input
-                label={en.attendance.dateLabel}
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-              />
-              <Select
-                label={en.attendance.classLabel}
-                value={classId}
-                onChange={(e) => setClassId(e.target.value)}
-              >
-                {classes.length === 0 ? (
-                  <option value="">{en.common.empty}</option>
-                ) : (
-                  classes.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))
-                )}
-              </Select>
-            </div>
-
-            {loading ? (
-              <TableSkeleton rows={6} />
-            ) : roster.length === 0 ? (
-              <EmptyState title={en.common.empty} />
-            ) : (
-              <div>
-                {roster.map((st) => {
-                  const fullName = `${st.first_name} ${st.last_name}`.trim();
-                  return (
-                    <ListRow
-                      key={st.id}
-                      className="flex items-center justify-between gap-3"
-                    >
-                      <div className="flex min-w-0 items-baseline gap-3">
-                        <span className="w-12 shrink-0 text-[13px] font-semibold tabular-nums text-[#666D7A]">
-                          {st.rollNo}
-                        </span>
-                        <span className="truncate text-[15px] font-semibold text-[#14213D]">
-                          {fullName}
-                        </span>
-                      </div>
-                      <StatusToggle
-                        value={st.status}
-                        studentName={fullName}
-                        onChange={(next) => setStudentStatus(st.id, next)}
-                      />
+        <Card>
+          {isParent ? (
+            <>
+              {loading ? (
+                <TableSkeleton rows={6} />
+              ) : parentRows.length === 0 ? (
+                <EmptyState title={en.common.empty} />
+              ) : (
+                <div>
+                  {parentRows.map((r) => (
+                    <ListRow key={r.id} className="flex items-center justify-between gap-3">
+                      <span className="text-[14px] tabular-nums text-[#0F172A]">
+                        {r.attendance_date}
+                      </span>
+                      <span
+                        className={`rounded-full px-3 py-1 text-[12px] font-semibold ${PARENT_BADGE[r.status]}`}
+                      >
+                        {en.attendance[r.status]}
+                      </span>
                     </ListRow>
-                  );
-                })}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
 
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-              <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold tabular-nums">
-                <span className="rounded-full bg-[#EEF0F4] px-3 py-1 text-[#14213D]">
-                  {en.attendance.present}: {presentCount}
+              <div className="mt-4 flex items-center justify-between border-t border-[#E2E8F0] pt-4 text-[13px] text-[#64748B]">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={page === 0}
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                >
+                  {en.common.previous}
+                </Button>
+                <span>
+                  {en.common.pageOf} {page + 1} {en.common.of} {totalPages}
                 </span>
-                <span className="rounded-full bg-[#FDF0D5] px-3 py-1 text-[#8A5300]">
-                  {en.attendance.late}: {lateCount}
-                </span>
-                <span className="rounded-full bg-[#FDE8E9] px-3 py-1 text-[#A8202B]">
-                  {en.attendance.absent}: {absentCount}
-                </span>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={page + 1 >= totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  {en.common.next}
+                </Button>
+              </div>
+            </>
+          ) : (
+            <div className="space-y-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  label={en.attendance.dateLabel}
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
+                <Select
+                  label={en.attendance.classLabel}
+                  value={classId}
+                  onChange={(e) => setClassId(e.target.value)}
+                >
+                  {classes.length === 0 ? (
+                    <option value="">{en.common.empty}</option>
+                  ) : (
+                    classes.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))
+                  )}
+                </Select>
               </div>
 
-              <Button
-                type="button"
-                disabled={saving || roster.length === 0}
-                onClick={() => void saveAttendance()}
-                className="w-full sm:w-auto"
-              >
-                {saving ? en.common.saving : en.attendance.saveAttendance}
-              </Button>
+              {loading ? (
+                <TableSkeleton rows={6} />
+              ) : roster.length === 0 ? (
+                <EmptyState title={en.common.empty} />
+              ) : (
+                <div>
+                  {roster.map((st) => {
+                    const fullName = `${st.first_name} ${st.last_name}`.trim();
+                    return (
+                      <ListRow
+                        key={st.id}
+                        className="flex items-center justify-between gap-3"
+                      >
+                        <div className="flex min-w-0 items-baseline gap-3">
+                          <span className="w-12 shrink-0 text-[13px] font-medium tabular-nums text-[#64748B]">
+                            {st.rollNo}
+                          </span>
+                          <span className="truncate text-[14px] font-medium text-[#0F172A]">
+                            {fullName}
+                          </span>
+                        </div>
+                        <StatusToggle
+                          value={st.status}
+                          studentName={fullName}
+                          onChange={(next) => setStudentStatus(st.id, next)}
+                        />
+                      </ListRow>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E8F0] pt-4">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold tabular-nums">
+                  <span className="rounded-full bg-[#EEF0F4] px-3 py-1 text-[#14213D]">
+                    {en.attendance.present}: {presentCount}
+                  </span>
+                  <span className="rounded-full bg-[#FDF0D5] px-3 py-1 text-[#8A5300]">
+                    {en.attendance.late}: {lateCount}
+                  </span>
+                  <span className="rounded-full bg-[#FDE8E9] px-3 py-1 text-[#A8202B]">
+                    {en.attendance.absent}: {absentCount}
+                  </span>
+                </div>
+
+                <Button
+                  type="button"
+                  disabled={saving || roster.length === 0}
+                  onClick={() => void saveAttendance()}
+                  className="w-full sm:w-auto"
+                >
+                  {saving ? en.common.saving : en.attendance.saveAttendance}
+                </Button>
+              </div>
             </div>
-          </>
-        )}
+          )}
+        </Card>
       </div>
     </AppShell>
   );

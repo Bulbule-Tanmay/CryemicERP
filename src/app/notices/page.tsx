@@ -3,6 +3,17 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
+import { TableSkeleton } from "@/components/Skeleton";
+import {
+  Button,
+  Card,
+  EmptyState,
+  Input,
+  ListRow,
+  PageTitle,
+  Select,
+  Textarea,
+} from "@/components/ui";
 import { en } from "@/i18n/en";
 import { getSupabaseClient } from "@/lib/supabase/client";
 
@@ -108,29 +119,31 @@ export default function NoticesPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <h1 className="text-lg font-semibold text-slate-900">{en.notices.title}</h1>
+        <PageTitle title={en.notices.title} />
+
         {error ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
+          <p className="rounded-lg bg-[#FEF2F2] px-3 py-2 text-[13px] font-medium text-[#B91C1C]">
+            {error}
+          </p>
         ) : null}
 
         {canPost ? (
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-slate-900">{en.notices.postTitle}</h2>
-            <form onSubmit={publishNotice} className="mt-3 space-y-3">
+          <Card>
+            <h2 className="text-[15px] font-semibold text-[#0F172A]">{en.notices.postTitle}</h2>
+            <form onSubmit={publishNotice} className="mt-4 space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
-                <input
+                <Input
+                  label={en.notices.noticeTitle}
                   type="text"
                   required
-                  placeholder={en.notices.noticeTitle}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
                 />
-                <select
+                <Select
+                  label={en.attendance.classLabel}
                   value={classId}
                   required={role === "teacher"}
                   onChange={(e) => setClassId(e.target.value)}
-                  className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
                 >
                   {role === "school_admin" ? (
                     <option value="">{en.notices.allSchool}</option>
@@ -140,70 +153,65 @@ export default function NoticesPage() {
                       {c.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
-              <textarea
+              <Textarea
+                label={en.notices.noticeBody}
                 required
                 rows={3}
-                placeholder={en.notices.noticeBody}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
-                className="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
               />
-              <button
-                type="submit"
-                disabled={posting}
-                className="rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
-              >
+              <Button type="submit" disabled={posting}>
                 {posting ? en.common.saving : en.notices.postButton}
-              </button>
+              </Button>
             </form>
-          </section>
+          </Card>
         ) : null}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <Card>
           {loading ? (
-            <p className="text-sm text-slate-500">{en.common.loading}</p>
+            <TableSkeleton rows={5} />
           ) : notices.length === 0 ? (
-            <p className="text-sm text-slate-500">{en.common.empty}</p>
+            <EmptyState title={en.common.empty} />
           ) : (
-            <div className="divide-y divide-slate-200">
+            <div>
               {notices.map((n) => (
-                <article key={n.id} className="py-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-slate-900">{n.title}</h3>
-                    <span className="text-xs text-slate-500">
+                <ListRow key={n.id}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-[14px] font-semibold text-[#0F172A]">{n.title}</h3>
+                    <span className="text-[12px] text-[#64748B]">
                       {n.classes?.name ?? en.notices.allSchool} · {n.created_at.slice(0, 10)}
                     </span>
                   </div>
-                  <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{n.body}</p>
-                </article>
+                  <p className="mt-1 whitespace-pre-line text-[14px] text-[#475569]">{n.body}</p>
+                </ListRow>
               ))}
             </div>
           )}
 
-          <div className="mt-4 flex items-center justify-between text-xs text-slate-600">
-            <button
+          <div className="mt-4 flex items-center justify-between border-t border-[#E2E8F0] pt-4 text-[13px] text-[#64748B]">
+            <Button
               type="button"
+              variant="secondary"
               disabled={page === 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
-              className="rounded border border-slate-300 px-2.5 py-1 disabled:opacity-40"
             >
               {en.common.previous}
-            </button>
+            </Button>
             <span>
               {en.common.pageOf} {page + 1} {en.common.of} {totalPages}
             </span>
-            <button
+            <Button
               type="button"
+              variant="secondary"
               disabled={page + 1 >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded border border-slate-300 px-2.5 py-1 disabled:opacity-40"
             >
               {en.common.next}
-            </button>
+            </Button>
           </div>
-        </section>
+        </Card>
       </div>
     </AppShell>
   );

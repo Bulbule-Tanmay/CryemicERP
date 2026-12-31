@@ -2,31 +2,23 @@
 
 :root {
   color-scheme: light;
-  --bg-page: #ffffff;
-  --text-primary: #14213d;
-  --text-muted: #666d7a;
-  --border-divider: #eceef1;
-  --status-present-text: #14213d;
-  --status-present-bg: #eef0f4;
-  --status-late-text: #8a5300;
-  --status-late-bg: #fdf0d5;
-  --status-absent-text: #a8202b;
-  --status-absent-bg: #fde8e9;
-  /* Aliases for existing un-migrated pages until approved */
-  --bg-canvas: #ffffff;
+  --bg-canvas: #f8fafc;
   --bg-surface: #ffffff;
-  --bg-muted: #eef0f4;
-  --border-subtle: #eceef1;
-  --accent: #14213d;
-  --accent-hover: #1d2f56;
+  --bg-muted: #f1f5f9;
+  --border-subtle: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-muted: #64748b;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #eff6ff;
   --accent-fg: #ffffff;
-  --danger: #a8202b;
-  --danger-soft: #fde8e9;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
 }
 
 body {
-  background-color: #ffffff;
-  color: #14213d;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
   font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 15px;
   font-weight: 400;
@@ -38,7 +30,7 @@ input,
 select,
 textarea {
   background-color: #ffffff;
-  color: #14213d;
+  color: #0f172a;
   color-scheme: light;
 }
 

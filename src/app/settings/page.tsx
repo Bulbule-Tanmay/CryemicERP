@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
+import { Button, Card, EmptyState, Input, ListRow, PageTitle, Select } from "@/components/ui";
 import { en } from "@/i18n/en";
 import type { ProfileInfo } from "@/lib/roles";
 import { getSupabaseClient } from "@/lib/supabase/client";
@@ -198,48 +200,68 @@ export default function SettingsPage() {
   const totalPages = Math.max(1, Math.ceil(usersTotal / PAGE_SIZE));
 
   return (
-    <AppShell>
+    <AppShell wide>
       <div className="space-y-6">
+        <PageTitle
+          title={en.settings.title}
+          action={
+            <>
+              <Link
+                href="/classes"
+                className="inline-flex h-10 items-center rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+              >
+                {en.nav.classes}
+              </Link>
+              <Link
+                href="/export"
+                className="inline-flex h-10 items-center rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+              >
+                {en.nav.export}
+              </Link>
+            </>
+          }
+        />
+
         {error ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
+          <p className="rounded-lg bg-[#FEF2F2] px-3 py-2 text-[13px] font-medium text-[#B91C1C]">
+            {error}
+          </p>
         ) : null}
         {statusMsg ? (
-          <p className="rounded-md bg-emerald-50 px-3 py-2 text-xs text-emerald-700">{statusMsg}</p>
+          <p className="rounded-lg bg-[#EFF6FF] px-3 py-2 text-[13px] font-medium text-[#1D4ED8]">
+            {statusMsg}
+          </p>
         ) : null}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h1 className="text-lg font-semibold text-slate-900">{en.settings.profileTab}</h1>
+        <Card>
+          <h2 className="text-[15px] font-semibold text-[#0F172A]">{en.settings.profileTab}</h2>
           <form onSubmit={saveSchoolProfile} className="mt-4 grid gap-3 sm:grid-cols-2">
-            <input
+            <Input
+              label={en.settings.schoolName}
               type="text"
               required
-              placeholder={en.settings.schoolName}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm"
             />
-            <input
+            <Input
+              label={en.settings.phone}
               type="text"
-              placeholder={en.settings.phone}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm"
             />
-            <input
+            <Input
+              label={en.settings.email}
               type="email"
-              placeholder={en.settings.email}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm"
             />
-            <input
+            <Input
+              label={en.settings.address}
               type="text"
-              placeholder={en.settings.address}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm"
             />
-            <label className="flex items-center gap-2 text-xs text-slate-700 sm:col-span-2">
+            <label className="flex items-center gap-2 text-[13px] text-[#0F172A] sm:col-span-2">
               <input
                 type="checkbox"
                 checked={clerkEnabled}
@@ -248,177 +270,175 @@ export default function SettingsPage() {
               {en.settings.clerkEnabled}
             </label>
             <div className="sm:col-span-2">
-              <label className="block text-xs text-slate-600">{en.settings.logoLabel}</label>
+              <label className="mb-1.5 block text-[13px] font-medium text-[#0F172A]">
+                {en.settings.logoLabel}
+              </label>
               <input
                 type="file"
                 accept="image/png,image/jpeg"
                 onChange={(e) => void uploadLogo(e.target.files?.[0])}
-                className="mt-1 text-xs"
+                className="text-[13px] text-[#64748B]"
               />
             </div>
             <div className="sm:col-span-2">
-              <button
-                type="submit"
-                disabled={savingProfile}
-                className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-              >
+              <Button type="submit" disabled={savingProfile}>
                 {savingProfile ? en.common.saving : en.common.save}
-              </button>
+              </Button>
             </div>
           </form>
-        </section>
+        </Card>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900">{en.settings.signatoriesTab}</h2>
-          <form onSubmit={addSignatory} className="mt-3 flex flex-wrap gap-2">
-            <input
+        <Card>
+          <h2 className="text-[15px] font-semibold text-[#0F172A]">{en.settings.signatoriesTab}</h2>
+          <form onSubmit={addSignatory} className="mt-3 grid gap-3 sm:grid-cols-3">
+            <Input
+              label={en.settings.signatoryName}
               type="text"
               required
-              placeholder={en.settings.signatoryName}
               value={sigName}
               onChange={(e) => setSigName(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
             />
-            <input
+            <Input
+              label={en.settings.signatoryDesignation}
               type="text"
               required
-              placeholder={en.settings.signatoryDesignation}
               value={sigDesignation}
               onChange={(e) => setSigDesignation(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
             />
-            <button
-              type="submit"
-              className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
-            >
-              {en.common.create}
-            </button>
+            <div className="flex items-end">
+              <Button type="submit" className="w-full">
+                {en.common.create}
+              </Button>
+            </div>
           </form>
 
-          {signatories.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500">{en.common.empty}</p>
-          ) : (
-            <div className="mt-4 divide-y divide-slate-200">
-              {signatories.map((sig) => (
-                <div key={sig.id} className="flex items-center justify-between py-2 text-sm">
+          <div className="mt-4">
+            {signatories.length === 0 ? (
+              <EmptyState title={en.common.empty} />
+            ) : (
+              signatories.map((sig) => (
+                <ListRow
+                  key={sig.id}
+                  className="flex items-center justify-between gap-2 text-[14px]"
+                >
                   <div>
-                    <span className="font-medium">{sig.name}</span>{" "}
-                    <span className="text-xs text-slate-500">({sig.designation})</span>
+                    <span className="font-medium text-[#0F172A]">{sig.name}</span>{" "}
+                    <span className="text-[12px] text-[#64748B]">({sig.designation})</span>
                   </div>
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
                     onClick={() => void toggleSignatory(sig)}
-                    className="rounded border border-slate-300 px-2.5 py-1 text-xs"
+                    className="h-8 px-3 text-[12px]"
                   >
                     {sig.active ? en.settings.deactivate : en.settings.activate}
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+                  </Button>
+                </ListRow>
+              ))
+            )}
+          </div>
+        </Card>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900">{en.settings.usersTab}</h2>
-          <form onSubmit={addSchoolUser} className="mt-3 grid gap-2 sm:grid-cols-3">
-            <select
+        <Card>
+          <h2 className="text-[15px] font-semibold text-[#0F172A]">{en.settings.usersTab}</h2>
+          <form onSubmit={addSchoolUser} className="mt-3 grid gap-3 sm:grid-cols-3">
+            <Select
+              label={en.settings.userRole}
               value={newUserRole}
               onChange={(e) =>
                 setNewUserRole(e.target.value as "clerk" | "teacher" | "school_admin")
               }
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
             >
               <option value="teacher">{en.roles.teacher}</option>
               <option value="clerk">{en.roles.clerk}</option>
               <option value="school_admin">{en.roles.school_admin}</option>
-            </select>
-            <input
+            </Select>
+            <Input
+              label={en.settings.username}
               type="text"
               required
-              placeholder={en.settings.username}
               value={newUsername}
               onChange={(e) => setNewUsername(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
             />
-            <input
+            <Input
+              label={en.settings.fullName}
               type="text"
               required
-              placeholder={en.settings.fullName}
               value={newFullName}
               onChange={(e) => setNewFullName(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
             />
-            <input
+            <Input
+              label={en.settings.userEmail}
               type="email"
               required
-              placeholder={en.settings.userEmail}
               value={newUserEmail}
               onChange={(e) => setNewUserEmail(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
             />
-            <input
+            <Input
+              label={en.settings.tempPassword}
               type="password"
               required
               minLength={8}
-              placeholder={en.settings.tempPassword}
               value={newTempPassword}
               onChange={(e) => setNewTempPassword(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
             />
-            <button
-              type="submit"
-              className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
-            >
-              {en.common.create}
-            </button>
+            <div className="flex items-end">
+              <Button type="submit" className="w-full">
+                {en.common.create}
+              </Button>
+            </div>
           </form>
 
-          {users.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500">{en.common.empty}</p>
-          ) : (
-            <div className="mt-4 divide-y divide-slate-200">
-              {users.map((u) => (
-                <div key={u.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+          <div className="mt-4">
+            {users.length === 0 ? (
+              <EmptyState title={en.common.empty} />
+            ) : (
+              users.map((u) => (
+                <ListRow
+                  key={u.id}
+                  className="flex flex-wrap items-center justify-between gap-2 text-[14px]"
+                >
                   <div>
-                    <span className="font-medium">{u.full_name}</span>{" "}
-                    <span className="text-xs text-slate-500">
+                    <span className="font-medium text-[#0F172A]">{u.full_name}</span>{" "}
+                    <span className="text-[12px] text-[#64748B]">
                       @{u.username} · {en.roles[u.role]}
                     </span>
                   </div>
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
                     onClick={() => void resetUserPassword(u.id)}
-                    className="rounded border border-slate-300 px-2.5 py-1 text-xs"
+                    className="h-8 px-3 text-[12px]"
                   >
                     {en.settings.resetPassword}
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+                  </Button>
+                </ListRow>
+              ))
+            )}
+          </div>
 
-          <div className="mt-4 flex items-center justify-between text-xs text-slate-600">
-            <button
+          <div className="mt-4 flex items-center justify-between border-t border-[#E2E8F0] pt-4 text-[13px] text-[#64748B]">
+            <Button
               type="button"
+              variant="secondary"
               disabled={usersPage === 0}
               onClick={() => setUsersPage((p) => Math.max(0, p - 1))}
-              className="rounded border border-slate-300 px-2.5 py-1 disabled:opacity-40"
             >
               {en.common.previous}
-            </button>
+            </Button>
             <span>
               {en.common.pageOf} {usersPage + 1} {en.common.of} {totalPages}
             </span>
-            <button
+            <Button
               type="button"
+              variant="secondary"
               disabled={usersPage + 1 >= totalPages}
               onClick={() => setUsersPage((p) => p + 1)}
-              className="rounded border border-slate-300 px-2.5 py-1 disabled:opacity-40"
             >
               {en.common.next}
-            </button>
+            </Button>
           </div>
-        </section>
+        </Card>
       </div>
     </AppShell>
   );

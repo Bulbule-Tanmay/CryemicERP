@@ -4,6 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
+import { TableSkeleton } from "@/components/Skeleton";
+import { Button, EmptyState } from "@/components/ui";
 import { en } from "@/i18n/en";
 import {
   DEFAULT_TEMPLATES,
@@ -49,7 +51,9 @@ function DocumentPrintInner() {
       const supabase = getSupabaseClient();
       const { data: row, error: qErr } = await supabase
         .from("issued_documents")
-        .select("id, type, serial_no, status, data_snapshot, signatory_snapshot, issued_at, cancel_reason")
+        .select(
+          "id, type, serial_no, status, data_snapshot, signatory_snapshot, issued_at, cancel_reason"
+        )
         .eq("id", docId)
         .eq("school_id", school.id)
         .maybeSingle<IssuedDocumentDetail>();
@@ -67,10 +71,16 @@ function DocumentPrintInner() {
     void loadDoc();
   }, [loadDoc]);
 
-  if (!docId) return <p className="text-sm text-slate-500">{en.documents.missingId}</p>;
-  if (loading) return <p className="text-sm text-slate-500">{en.common.loading}</p>;
-  if (error) return <p className="text-sm text-red-600">{error}</p>;
-  if (!doc || !school) return <p className="text-sm text-slate-500">{en.documents.notFound}</p>;
+  if (!docId) return <EmptyState title={en.documents.missingId} />;
+  if (loading) return <TableSkeleton rows={5} />;
+  if (error) {
+    return (
+      <p className="rounded-lg bg-[#FEF2F2] px-3 py-2 text-[13px] font-medium text-[#B91C1C]">
+        {error}
+      </p>
+    );
+  }
+  if (!doc || !school) return <EmptyState title={en.documents.notFound} />;
 
   const title = doc.data_snapshot.__template_title || DEFAULT_TEMPLATES[doc.type].title;
   const bodyTemplate = doc.data_snapshot.__template_body || DEFAULT_TEMPLATES[doc.type].body;
@@ -85,92 +95,94 @@ function DocumentPrintInner() {
   return (
     <div className="space-y-4">
       <div className="no-print flex items-center justify-between">
-        <span className="text-xs text-slate-500">
+        <span className="text-[13px] text-[#64748B]">
           {doc.type === "id_card" ? en.documents.idCardHint : ""}
         </span>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800"
-        >
+        <Button type="button" onClick={() => window.print()}>
           {en.documents.printButton}
-        </button>
+        </Button>
       </div>
 
       {doc.type === "id_card" ? (
-        <div className="print-id-card relative overflow-hidden rounded-lg border border-slate-300 bg-white p-3 shadow-sm">
+        <div className="print-id-card relative overflow-hidden rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] p-3 shadow-xs">
           {watermark ? (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-2xl font-bold tracking-widest text-red-500/25">
               {watermark}
             </div>
           ) : null}
-          <div className="flex items-center gap-2 border-b border-slate-200 pb-1.5">
+          <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-1.5">
             {data.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={data.logoUrl} alt={school.name} className="h-6 w-6 object-contain" />
             ) : null}
             <div>
-              <p className="text-[10px] font-bold uppercase text-slate-900">{school.name}</p>
-              <p className="text-[8px] text-slate-500">{school.phone}</p>
+              <p className="text-[10px] font-bold uppercase text-[#0F172A]">{school.name}</p>
+              <p className="text-[8px] text-[#64748B]">{school.phone}</p>
             </div>
           </div>
-          <div className="mt-2 space-y-0.5 text-[10px] text-slate-800">
+          <div className="mt-2 space-y-0.5 text-[10px] text-[#0F172A]">
             <p className="font-semibold">{doc.data_snapshot.student_name}</p>
             <p>Class: {doc.data_snapshot.class}</p>
             <p>Adm No: {doc.data_snapshot.admission_no}</p>
             <p>DOB: {doc.data_snapshot.dob}</p>
             <p>Phone: {doc.data_snapshot.phone}</p>
           </div>
-          <div className="mt-2 flex items-end justify-between text-[8px] text-slate-600">
+          <div className="mt-2 flex items-end justify-between text-[8px] text-[#64748B]">
             <span>{doc.serial_no ?? en.documents.draftLabel}</span>
             <span>{doc.signatory_snapshot?.designation ?? ""}</span>
           </div>
         </div>
       ) : (
-        <article className="print-a4 relative rounded-xl border border-slate-300 bg-white p-8 shadow-sm">
+        <article className="print-a4 relative rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-8 shadow-xs">
           {watermark ? (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-6xl font-bold tracking-widest text-red-500/20">
               {watermark}
             </div>
           ) : null}
 
-          <header className="flex items-center gap-4 border-b border-slate-300 pb-4">
+          <header className="flex items-center gap-4 border-b border-[#E2E8F0] pb-4">
             {data.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={data.logoUrl} alt={school.name} className="h-14 w-14 object-contain" />
             ) : null}
             <div>
-              <h1 className="text-xl font-bold uppercase text-slate-900">{school.name}</h1>
-              <p className="text-xs text-slate-600">{school.address}</p>
-              <p className="text-xs text-slate-600">
+              <h1 className="text-xl font-bold uppercase text-[#0F172A]">{school.name}</h1>
+              <p className="text-xs text-[#64748B]">{school.address}</p>
+              <p className="text-xs text-[#64748B]">
                 {school.phone} {school.email ? `· ${school.email}` : ""}
               </p>
             </div>
           </header>
 
-          <div className="mt-4 flex justify-between text-xs text-slate-600">
+          <div className="mt-4 flex justify-between text-xs text-[#64748B]">
             <span>
-              {en.documents.serialLabel}: <strong>{doc.serial_no ?? en.documents.draftLabel}</strong>
+              {en.documents.serialLabel}:{" "}
+              <strong className="text-[#0F172A]">
+                {doc.serial_no ?? en.documents.draftLabel}
+              </strong>
             </span>
             <span>
-              Date: {doc.issued_at ? doc.issued_at.slice(0, 10) : new Date().toISOString().slice(0, 10)}
+              Date:{" "}
+              {doc.issued_at
+                ? doc.issued_at.slice(0, 10)
+                : new Date().toISOString().slice(0, 10)}
             </span>
           </div>
 
           <h2 className="mt-6 text-center text-lg font-bold tracking-wide underline">{title}</h2>
 
-          <p className="mt-6 whitespace-pre-line text-sm leading-7 text-slate-900">{renderedBody}</p>
+          <p className="mt-6 whitespace-pre-line text-sm leading-7 text-[#0F172A]">{renderedBody}</p>
 
           {doc.status === "cancelled" && doc.cancel_reason ? (
-            <p className="mt-6 rounded bg-red-50 px-3 py-2 text-xs text-red-700">
+            <p className="mt-6 rounded bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
               {en.documents.cancelledLabel}: {doc.cancel_reason}
             </p>
           ) : null}
 
           <footer className="mt-16 flex justify-end">
-            <div className="text-right text-xs text-slate-800">
+            <div className="text-right text-xs text-[#0F172A]">
               <p className="font-semibold">{doc.signatory_snapshot?.name ?? ""}</p>
-              <p>{doc.signatory_snapshot?.designation ?? ""}</p>
+              <p className="text-[#64748B]">{doc.signatory_snapshot?.designation ?? ""}</p>
             </div>
           </footer>
         </article>
@@ -182,7 +194,7 @@ function DocumentPrintInner() {
 export default function DocumentPrintPage() {
   return (
     <AppShell>
-      <Suspense fallback={<p className="text-sm text-slate-500">{en.common.loading}</p>}>
+      <Suspense fallback={<TableSkeleton rows={5} />}>
         <DocumentPrintInner />
       </Suspense>
     </AppShell>

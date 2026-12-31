@@ -5,6 +5,16 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
+import { TableSkeleton } from "@/components/Skeleton";
+import {
+  Button,
+  Card,
+  EmptyState,
+  Input,
+  ListRow,
+  PageTitle,
+  Select,
+} from "@/components/ui";
 import { en } from "@/i18n/en";
 import {
   DEFAULT_TEMPLATES,
@@ -143,7 +153,9 @@ export default function DocumentsPage() {
       const q = studentQuery.trim();
       const { data: rows } = await supabase
         .from("students")
-        .select("id, admission_no, first_name, middle_name, last_name, dob, admission_date, phone, address")
+        .select(
+          "id, admission_no, first_name, middle_name, last_name, dob, admission_date, phone, address"
+        )
         .eq("school_id", schoolId)
         .or(`admission_no.ilike.%${q}%,first_name.ilike.%${q}%,last_name.ilike.%${q}%`)
         .limit(10);
@@ -299,195 +311,210 @@ export default function DocumentsPage() {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <AppShell>
+    <AppShell wide>
       <div className="space-y-6">
-        <h1 className="text-lg font-semibold text-slate-900">{en.documents.title}</h1>
+        <PageTitle
+          title={en.documents.title}
+          action={
+            canIssue ? (
+              <Link
+                href="/templates"
+                className="inline-flex h-10 items-center rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+              >
+                {en.nav.templates}
+              </Link>
+            ) : null
+          }
+        />
+
         {error ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
+          <p
+            role="alert"
+            className="rounded-lg bg-[#FEF2F2] px-3 py-2 text-[13px] font-medium text-[#B91C1C]"
+          >
+            {error}
+          </p>
         ) : null}
 
         {canDraft ? (
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-slate-900">{en.documents.newTitle}</h2>
+          <Card>
+            <h2 className="text-[15px] font-semibold text-[#0F172A]">{en.documents.newTitle}</h2>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="relative">
-                <label className="block text-xs font-medium text-slate-700">
-                  {en.documents.selectStudent}
-                </label>
-                <input
+                <Input
+                  label={en.documents.selectStudent}
                   type="search"
                   placeholder={en.documents.searchStudent}
                   value={studentQuery}
                   onChange={(e) => setStudentQuery(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
                 />
                 {studentResults.length > 0 ? (
-                  <div className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-slate-200 bg-white shadow-md">
+                  <div className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] shadow-lg">
                     {studentResults.map((st) => (
                       <button
                         key={st.id}
                         type="button"
                         onClick={() => void selectStudent(st)}
-                        className="block w-full px-3 py-2 text-left text-xs hover:bg-slate-100"
+                        className="block w-full px-3 py-2 text-left text-[13px] text-[#0F172A] hover:bg-[#F1F5F9]"
                       >
-                        {st.admission_no} — {st.first_name} {st.last_name}
+                        <span className="font-mono text-[#64748B]">{st.admission_no}</span> —{" "}
+                        {st.first_name} {st.last_name}
                       </button>
                     ))}
                   </div>
                 ) : null}
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-slate-700">
-                  {en.documents.documentType}
-                </label>
-                <select
-                  value={docType}
-                  onChange={(e) => setDocType(e.target.value as DocumentType)}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
-                >
-                  {(Object.keys(DOCUMENT_TYPE_LABELS) as DocumentType[]).map((t) => (
-                    <option key={t} value={t}>
-                      {DOCUMENT_TYPE_LABELS[t]}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <Select
+                label={en.documents.documentType}
+                value={docType}
+                onChange={(e) => setDocType(e.target.value as DocumentType)}
+              >
+                {(Object.keys(DOCUMENT_TYPE_LABELS) as DocumentType[]).map((t) => (
+                  <option key={t} value={t}>
+                    {DOCUMENT_TYPE_LABELS[t]}
+                  </option>
+                ))}
+              </Select>
             </div>
 
             {selectedStudent ? (
-              <div className="mt-4 space-y-4">
+              <div className="mt-5 space-y-4">
                 <div className="grid gap-3 sm:grid-cols-2">
                   {activeTemplate.fields.map((f) => (
-                    <div key={f.key}>
-                      <label className="block text-xs font-medium text-slate-700">
-                        {f.label} {f.required ? "*" : ""}
-                      </label>
-                      <input
-                        type="text"
-                        value={fieldValues[f.key] ?? ""}
-                        onChange={(e) =>
-                          setFieldValues((prev) => ({ ...prev, [f.key]: e.target.value }))
-                        }
-                        className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
-                      />
-                    </div>
+                    <Input
+                      key={f.key}
+                      label={`${f.label}${f.required ? " *" : ""}`}
+                      type="text"
+                      value={fieldValues[f.key] ?? ""}
+                      onChange={(e) =>
+                        setFieldValues((prev) => ({ ...prev, [f.key]: e.target.value }))
+                      }
+                    />
                   ))}
                 </div>
 
                 {canIssue ? (
-                  <div>
-                    <label className="block text-xs font-medium text-slate-700">
-                      {en.documents.signatory}
-                    </label>
-                    <select
+                  <div className="sm:max-w-xs">
+                    <Select
+                      label={en.documents.signatory}
                       value={signatoryId}
                       onChange={(e) => setSignatoryId(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm sm:max-w-xs"
                     >
                       {signatories.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.name} ({s.designation})
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 ) : null}
 
-                <div className="rounded-md border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+                <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-[13px] leading-6 text-[#0F172A]">
                   <p className="font-semibold">{activeTemplate.title}</p>
-                  <p className="mt-1">{renderTemplate(activeTemplate.body, fieldValues)}</p>
+                  <p className="mt-1 text-[#475569]">
+                    {renderTemplate(activeTemplate.body, fieldValues)}
+                  </p>
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
                     disabled={submitting}
                     onClick={() => void handleSaveDraft()}
-                    className="rounded-md border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
                   >
                     {en.documents.saveDraft}
-                  </button>
+                  </Button>
                   {canIssue ? (
-                    <button
+                    <Button
                       type="button"
                       disabled={submitting}
                       onClick={() => void handleIssueNow()}
-                      className="rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
                     >
                       {en.documents.issueNow}
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
               </div>
             ) : null}
-          </section>
+          </Card>
         ) : null}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900">{en.documents.registerTitle}</h2>
+        <Card>
+          <h2 className="pb-2 text-[15px] font-semibold text-[#0F172A]">
+            {en.documents.registerTitle}
+          </h2>
           {loading ? (
-            <p className="mt-3 text-sm text-slate-500">{en.common.loading}</p>
+            <TableSkeleton rows={5} />
           ) : register.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500">{en.common.empty}</p>
+            <EmptyState title={en.common.empty} />
           ) : (
-            <div className="mt-4 divide-y divide-slate-200 text-sm">
+            <div>
               {register.map((doc) => (
-                <div key={doc.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                <ListRow
+                  key={doc.id}
+                  className="flex flex-wrap items-center justify-between gap-3"
+                >
                   <div>
-                    <p className="font-medium text-slate-900">
+                    <p className="text-[14px] font-medium text-[#0F172A]">
                       {doc.data_snapshot?.student_name ?? "—"} · {DOCUMENT_TYPE_LABELS[doc.type]}
                     </p>
-                    <p className="text-xs text-slate-500">
-                      {doc.serial_no ? `${en.documents.serialLabel}: ${doc.serial_no}` : en.documents.draftLabel}{" "}
+                    <p className="text-[12px] text-[#64748B]">
+                      <span className="font-mono">
+                        {doc.serial_no
+                          ? `${en.documents.serialLabel}: ${doc.serial_no}`
+                          : en.documents.draftLabel}
+                      </span>{" "}
                       · {doc.status.toUpperCase()}
                     </p>
                   </div>
                   <div className="flex gap-2">
                     <Link
                       href={`/document?id=${doc.id}${doc.status === "issued" ? "&reprint=1" : ""}`}
-                      className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                      className="inline-flex h-8 items-center rounded-lg border border-[#E2E8F0] px-3 text-[12px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
                     >
                       {en.documents.openPrint}
                     </Link>
                     {canIssue && doc.status === "issued" ? (
-                      <button
+                      <Button
                         type="button"
+                        variant="danger"
                         onClick={() => void handleCancel(doc.id)}
-                        className="rounded border border-red-300 px-2.5 py-1 text-xs text-red-700 hover:bg-red-50"
+                        className="h-8 px-3 text-[12px]"
                       >
                         {en.documents.cancelDoc}
-                      </button>
+                      </Button>
                     ) : null}
                   </div>
-                </div>
+                </ListRow>
               ))}
             </div>
           )}
 
-          <div className="mt-4 flex items-center justify-between text-xs text-slate-600">
-            <button
+          <div className="mt-4 flex items-center justify-between border-t border-[#E2E8F0] pt-4 text-[13px] text-[#64748B]">
+            <Button
               type="button"
+              variant="secondary"
               disabled={page === 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
-              className="rounded border border-slate-300 px-2.5 py-1 disabled:opacity-40"
             >
               {en.common.previous}
-            </button>
+            </Button>
             <span>
               {en.common.pageOf} {page + 1} {en.common.of} {totalPages}
             </span>
-            <button
+            <Button
               type="button"
+              variant="secondary"
               disabled={page + 1 >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded border border-slate-300 px-2.5 py-1 disabled:opacity-40"
             >
               {en.common.next}
-            </button>
+            </Button>
           </div>
-        </section>
+        </Card>
       </div>
     </AppShell>
   );

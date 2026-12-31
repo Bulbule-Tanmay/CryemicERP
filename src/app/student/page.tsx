@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
+import { TableSkeleton } from "@/components/Skeleton";
+import { Button, Card, EmptyState, Input, ListRow, PageTitle } from "@/components/ui";
 import { en } from "@/i18n/en";
 import { getSupabaseClient } from "@/lib/supabase/client";
 
@@ -194,184 +197,196 @@ function StudentProfileInner() {
     await loadStudent();
   }
 
-  if (!studentId) {
-    return <p className="text-sm text-slate-500">{en.studentProfile.missingId}</p>;
-  }
-  if (loading) {
-    return <p className="text-sm text-slate-500">{en.common.loading}</p>;
-  }
-  if (!student) {
-    return <p className="text-sm text-slate-500">{en.studentProfile.notFound}</p>;
-  }
+  if (!studentId) return <EmptyState title={en.studentProfile.missingId} />;
+  if (loading) return <TableSkeleton rows={5} />;
+  if (!student) return <EmptyState title={en.studentProfile.notFound} />;
+
+  const fullName = [student.first_name, student.middle_name, student.last_name]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div className="space-y-6">
+      <PageTitle
+        title={fullName}
+        subtitle={`${student.admission_no} · DOB ${student.dob}`}
+        action={
+          canEdit ? (
+            <Link
+              href="/documents"
+              className="inline-flex h-10 items-center rounded-lg bg-[#2563EB] px-4 text-[14px] font-medium text-white hover:bg-[#1D4ED8]"
+            >
+              {en.dashboard.issueCertificate}
+            </Link>
+          ) : null
+        }
+      />
+
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
+        <p className="rounded-lg bg-[#FEF2F2] px-3 py-2 text-[13px] font-medium text-[#B91C1C]">
+          {error}
+        </p>
       ) : null}
       {statusMsg ? (
-        <p className="rounded-md bg-emerald-50 px-3 py-2 text-xs text-emerald-700">{statusMsg}</p>
+        <p className="rounded-lg bg-[#EFF6FF] px-3 py-2 text-[13px] font-medium text-[#1D4ED8]">
+          {statusMsg}
+        </p>
       ) : null}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex items-center gap-4">
+      <Card>
+        <div className="flex items-center gap-4 pb-4">
           {photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={photoUrl} alt={student.first_name} className="h-16 w-16 rounded object-cover" />
+            <img
+              src={photoUrl}
+              alt={student.first_name}
+              className="h-16 w-16 rounded-lg border border-[#E2E8F0] object-cover"
+            />
           ) : null}
-          <div>
-            <h1 className="text-lg font-semibold text-slate-900">
-              {[student.first_name, student.middle_name, student.last_name].filter(Boolean).join(" ")}
-            </h1>
-            <p className="text-xs text-slate-500">
-              {student.admission_no} · {student.dob}
-            </p>
-          </div>
+          <h2 className="text-[15px] font-semibold text-[#0F172A]">
+            {en.studentProfile.detailsTab}
+          </h2>
         </div>
 
-        <form onSubmit={saveStudent} className="mt-4 grid gap-3 sm:grid-cols-2">
-          <input
+        <form onSubmit={saveStudent} className="grid gap-3 sm:grid-cols-2">
+          <Input
+            label={en.students.firstName}
             type="text"
             disabled={!canEdit}
             value={student.first_name}
             onChange={(e) => setStudent({ ...student, first_name: e.target.value })}
-            placeholder={en.students.firstName}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
           />
-          <input
+          <Input
+            label={en.students.lastName}
             type="text"
             disabled={!canEdit}
             value={student.last_name}
             onChange={(e) => setStudent({ ...student, last_name: e.target.value })}
-            placeholder={en.students.lastName}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
           />
-          <input
+          <Input
+            label={en.students.phone}
             type="text"
             disabled={!canEdit}
             value={student.phone}
             onChange={(e) => setStudent({ ...student, phone: e.target.value })}
-            placeholder={en.students.phone}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
           />
-          <input
+          <Input
+            label={en.students.address}
             type="text"
             disabled={!canEdit}
             value={student.address}
             onChange={(e) => setStudent({ ...student, address: e.target.value })}
-            placeholder={en.students.address}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
           />
           {canEdit ? (
             <>
               <div className="sm:col-span-2">
-                <label className="block text-xs text-slate-600">{en.studentProfile.photoLabel}</label>
+                <label className="mb-1.5 block text-[13px] font-medium text-[#0F172A]">
+                  {en.studentProfile.photoLabel}
+                </label>
                 <input
                   type="file"
                   accept="image/png,image/jpeg"
                   onChange={(e) => void uploadPhoto(e.target.files?.[0])}
-                  className="mt-1 text-xs"
+                  className="text-[13px] text-[#64748B]"
                 />
               </div>
               <div className="sm:col-span-2">
-                <button
-                  type="submit"
-                  className="rounded-md bg-slate-900 px-4 py-1.5 text-xs font-medium text-white"
-                >
-                  {en.common.save}
-                </button>
+                <Button type="submit">{en.common.save}</Button>
               </div>
             </>
           ) : null}
         </form>
-      </section>
+      </Card>
 
       {canEdit ? (
         <>
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-slate-900">{en.studentProfile.guardiansTab}</h2>
-            <form onSubmit={addGuardian} className="mt-3 grid gap-2 sm:grid-cols-4">
-              <input
+          <Card>
+            <h2 className="text-[15px] font-semibold text-[#0F172A]">
+              {en.studentProfile.guardiansTab}
+            </h2>
+            <form onSubmit={addGuardian} className="mt-3 grid gap-3 sm:grid-cols-4">
+              <Input
+                label={en.studentProfile.guardianName}
                 type="text"
                 required
-                placeholder={en.studentProfile.guardianName}
                 value={guardianName}
                 onChange={(e) => setGuardianName(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
               />
-              <input
+              <Input
+                label={en.studentProfile.relation}
                 type="text"
                 required
-                placeholder={en.studentProfile.relation}
                 value={relation}
                 onChange={(e) => setRelation(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
               />
-              <input
+              <Input
+                label={en.studentProfile.guardianPhone}
                 type="text"
-                placeholder={en.studentProfile.guardianPhone}
                 value={guardianPhone}
                 onChange={(e) => setGuardianPhone(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
               />
-              <button
-                type="submit"
-                className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
-              >
-                {en.common.create}
-              </button>
+              <div className="flex items-end">
+                <Button type="submit" className="w-full">
+                  {en.common.create}
+                </Button>
+              </div>
             </form>
-            <div className="mt-3 divide-y divide-slate-200 text-sm">
+            <div className="mt-4">
               {guardians.length === 0 ? (
-                <p className="text-slate-500">{en.common.empty}</p>
+                <EmptyState title={en.common.empty} />
               ) : (
                 guardians.map((g) => (
-                  <div key={g.id} className="py-2">
-                    {g.name} ({g.relation}) · {g.phone}
-                  </div>
+                  <ListRow key={g.id} className="text-[14px]">
+                    <span className="font-medium text-[#0F172A]">{g.name}</span>{" "}
+                    <span className="text-[#64748B]">
+                      ({g.relation}) · {g.phone}
+                    </span>
+                  </ListRow>
                 ))
               )}
             </div>
-          </section>
+          </Card>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-slate-900">{en.studentProfile.consentsTab}</h2>
-            <form onSubmit={recordConsent} className="mt-3 grid gap-2 sm:grid-cols-3">
-              <input
+          <Card>
+            <h2 className="text-[15px] font-semibold text-[#0F172A]">
+              {en.studentProfile.consentsTab}
+            </h2>
+            <form onSubmit={recordConsent} className="mt-3 grid gap-3 sm:grid-cols-3">
+              <Input
+                label={en.studentProfile.guardianName}
                 type="text"
                 required
-                placeholder={en.studentProfile.guardianName}
                 value={consentGuardian}
                 onChange={(e) => setConsentGuardian(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
               />
-              <input
+              <Input
+                label={en.studentProfile.consentMethod}
                 type="text"
                 required
-                placeholder={en.studentProfile.consentMethod}
                 value={consentMethod}
                 onChange={(e) => setConsentMethod(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
               />
-              <button
-                type="submit"
-                className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
-              >
-                {en.studentProfile.recordConsent}
-              </button>
+              <div className="flex items-end">
+                <Button type="submit" className="w-full">
+                  {en.studentProfile.recordConsent}
+                </Button>
+              </div>
             </form>
-            <div className="mt-3 divide-y divide-slate-200 text-sm">
+            <div className="mt-4">
               {consents.length === 0 ? (
-                <p className="text-slate-500">{en.common.empty}</p>
+                <EmptyState title={en.common.empty} />
               ) : (
                 consents.map((c) => (
-                  <div key={c.id} className="py-2">
-                    {c.guardian_name} · {c.method} · {c.consent_date}
-                  </div>
+                  <ListRow key={c.id} className="text-[14px]">
+                    <span className="font-medium text-[#0F172A]">{c.guardian_name}</span>{" "}
+                    <span className="text-[#64748B]">
+                      · {c.method} · {c.consent_date}
+                    </span>
+                  </ListRow>
                 ))
               )}
             </div>
-          </section>
+          </Card>
         </>
       ) : null}
     </div>
@@ -381,7 +396,7 @@ function StudentProfileInner() {
 export default function StudentProfilePage() {
   return (
     <AppShell>
-      <Suspense fallback={<p className="text-sm text-slate-500">{en.common.loading}</p>}>
+      <Suspense fallback={<TableSkeleton rows={5} />}>
         <StudentProfileInner />
       </Suspense>
     </AppShell>

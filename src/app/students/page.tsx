@@ -4,6 +4,16 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
+import { TableSkeleton } from "@/components/Skeleton";
+import {
+  Button,
+  Card,
+  EmptyState,
+  Input,
+  ListRow,
+  PageTitle,
+  Select,
+} from "@/components/ui";
 import { en } from "@/i18n/en";
 import { getSupabaseClient } from "@/lib/supabase/client";
 
@@ -47,6 +57,7 @@ export default function StudentsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [showAdd, setShowAdd] = useState(false);
   const [admissionNo, setAdmissionNo] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -184,6 +195,7 @@ export default function StudentsPage() {
       setClassId("");
       setSectionId("");
       setRollNo("");
+      setShowAdd(false);
       await loadStudents();
     } finally {
       setCreating(false);
@@ -194,74 +206,81 @@ export default function StudentsPage() {
   const filteredSections = sections.filter((s) => s.class_id === classId);
 
   return (
-    <AppShell>
+    <AppShell wide>
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-lg font-semibold text-slate-900">{en.students.title}</h1>
-          {canEdit ? (
-            <Link
-              href="/import"
-              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-            >
-              {en.students.importLink}
-            </Link>
-          ) : null}
-        </div>
+        <PageTitle
+          title={en.students.title}
+          action={
+            canEdit ? (
+              <>
+                <Link
+                  href="/import"
+                  className="inline-flex h-10 items-center rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 text-[14px] font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+                >
+                  {en.students.importLink}
+                </Link>
+                <Button type="button" onClick={() => setShowAdd((v) => !v)}>
+                  {showAdd ? en.common.cancel : `+ ${en.students.addTitle}`}
+                </Button>
+              </>
+            ) : null
+          }
+        />
 
         {error ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
+          <p
+            role="alert"
+            className="rounded-lg bg-[#FEF2F2] px-3 py-2 text-[13px] font-medium text-[#B91C1C]"
+          >
+            {error}
+          </p>
         ) : null}
 
-        {canEdit ? (
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-slate-900">{en.students.addTitle}</h2>
-            <form onSubmit={handleAddStudent} className="mt-3 grid gap-2 sm:grid-cols-4">
-              <input
+        {canEdit && showAdd ? (
+          <Card>
+            <h2 className="text-[15px] font-semibold text-[#0F172A]">{en.students.addTitle}</h2>
+            <form onSubmit={handleAddStudent} className="mt-4 grid gap-3 sm:grid-cols-4">
+              <Input
+                label={en.students.admissionNo}
                 type="text"
                 required
-                placeholder={en.students.admissionNo}
                 value={admissionNo}
                 onChange={(e) => setAdmissionNo(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
               />
-              <input
+              <Input
+                label={en.students.firstName}
                 type="text"
                 required
-                placeholder={en.students.firstName}
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
               />
-              <input
+              <Input
+                label={en.students.lastName}
                 type="text"
-                placeholder={en.students.lastName}
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
               />
-              <input
+              <Input
+                label={en.students.dob}
                 type="date"
                 required
-                title={en.students.dob}
                 value={dob}
                 onChange={(e) => setDob(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
               />
-              <input
+              <Input
+                label={en.students.admissionDate}
                 type="date"
                 required
-                title={en.students.admissionDate}
                 value={admissionDate}
                 onChange={(e) => setAdmissionDate(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
               />
-              <select
+              <Select
+                label={en.students.selectClass}
                 value={classId}
                 onChange={(e) => {
                   setClassId(e.target.value);
                   setSectionId("");
                 }}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
               >
                 <option value="">{en.students.selectClass}</option>
                 {classes.map((c) => (
@@ -269,12 +288,12 @@ export default function StudentsPage() {
                     {c.name}
                   </option>
                 ))}
-              </select>
-              <select
+              </Select>
+              <Select
+                label={en.students.selectSection}
                 value={sectionId}
                 disabled={!classId}
                 onChange={(e) => setSectionId(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm disabled:opacity-50"
               >
                 <option value="">{en.students.selectSection}</option>
                 {filteredSections.map((s) => (
@@ -282,46 +301,43 @@ export default function StudentsPage() {
                     {s.name}
                   </option>
                 ))}
-              </select>
-              <input
+              </Select>
+              <Input
+                label={en.students.rollNo}
                 type="text"
-                placeholder={en.students.rollNo}
                 value={rollNo}
                 onChange={(e) => setRollNo(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
               />
               <div className="sm:col-span-4">
-                <button
-                  type="submit"
-                  disabled={creating}
-                  className="rounded-md bg-slate-900 px-4 py-1.5 text-xs font-medium text-white disabled:opacity-50"
-                >
+                <Button type="submit" disabled={creating}>
                   {creating ? en.common.saving : en.common.create}
-                </button>
+                </Button>
               </div>
             </form>
-          </section>
+          </Card>
         ) : null}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex flex-wrap gap-2">
-            <input
-              type="search"
-              placeholder={en.students.searchPlaceholder}
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(0);
-              }}
-              className="flex-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm"
-            />
-            <select
+        <Card>
+          <div className="grid gap-3 pb-4 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <Input
+                label={en.students.searchPlaceholder}
+                type="search"
+                placeholder={en.students.searchPlaceholder}
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(0);
+                }}
+              />
+            </div>
+            <Select
+              label={en.students.allClasses}
               value={classFilter}
               onChange={(e) => {
                 setClassFilter(e.target.value);
                 setPage(0);
               }}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
             >
               <option value="">{en.students.allClasses}</option>
               {classes.map((c) => (
@@ -329,58 +345,58 @@ export default function StudentsPage() {
                   {c.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           {loading ? (
-            <p className="mt-4 text-sm text-slate-500">{en.common.loading}</p>
+            <TableSkeleton rows={6} />
           ) : students.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-500">{en.common.empty}</p>
+            <EmptyState title={en.common.empty} />
           ) : (
-            <div className="mt-4 divide-y divide-slate-200">
+            <div>
               {students.map((st) => (
-                <div key={st.id} className="flex items-center justify-between gap-2 py-2.5 text-sm">
-                  <div>
-                    <p className="font-medium text-slate-900">
+                <ListRow key={st.id} className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-[14px] font-medium text-[#0F172A]">
                       {[st.first_name, st.middle_name, st.last_name].filter(Boolean).join(" ")}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-[12px] tabular-nums text-[#64748B]">
                       {st.admission_no} · {st.dob}
                     </p>
                   </div>
                   <Link
                     href={`/student?id=${st.id}`}
-                    className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    className="inline-flex h-8 shrink-0 items-center rounded-lg border border-[#E2E8F0] px-3 text-[12px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
                   >
                     {en.students.viewProfile}
                   </Link>
-                </div>
+                </ListRow>
               ))}
             </div>
           )}
 
-          <div className="mt-4 flex items-center justify-between text-xs text-slate-600">
-            <button
+          <div className="mt-4 flex items-center justify-between border-t border-[#E2E8F0] pt-4 text-[13px] text-[#64748B]">
+            <Button
               type="button"
+              variant="secondary"
               disabled={page === 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
-              className="rounded border border-slate-300 px-2.5 py-1 disabled:opacity-40"
             >
               {en.common.previous}
-            </button>
+            </Button>
             <span>
               {en.common.pageOf} {page + 1} {en.common.of} {totalPages}
             </span>
-            <button
+            <Button
               type="button"
+              variant="secondary"
               disabled={page + 1 >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded border border-slate-300 px-2.5 py-1 disabled:opacity-40"
             >
               {en.common.next}
-            </button>
+            </Button>
           </div>
-        </section>
+        </Card>
       </div>
     </AppShell>
   );

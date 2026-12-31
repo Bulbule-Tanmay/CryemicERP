@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
+import { TableSkeleton } from "@/components/Skeleton";
+import { Button, Card, EmptyState, Input, ListRow, PageTitle } from "@/components/ui";
 import { en } from "@/i18n/en";
 import type { SchoolInfo } from "@/lib/roles";
 import { getSupabaseClient } from "@/lib/supabase/client";
@@ -107,128 +109,126 @@ export default function SchoolsPage() {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <AppShell>
+    <AppShell wide>
       <div className="space-y-6">
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h1 className="text-lg font-semibold text-slate-900">{en.schools.createTitle}</h1>
+        <PageTitle title={en.schools.title} />
+
+        <Card>
+          <h2 className="text-[15px] font-semibold text-[#0F172A]">{en.schools.createTitle}</h2>
           <form onSubmit={handleCreate} className="mt-4 grid gap-3 sm:grid-cols-2">
-            <input
+            <Input
+              label={en.schools.schoolName}
               type="text"
               required
-              placeholder={en.schools.schoolName}
               value={schoolName}
               onChange={(e) => setSchoolName(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm"
             />
-            <input
+            <Input
+              label={en.schools.schoolCode}
               type="text"
               required
-              placeholder={en.schools.schoolCode}
               value={schoolCode}
               onChange={(e) => setSchoolCode(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm"
             />
-            <input
+            <Input
+              label={en.schools.adminFullName}
               type="text"
               required
-              placeholder={en.schools.adminFullName}
               value={adminFullName}
               onChange={(e) => setAdminFullName(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm"
             />
-            <input
+            <Input
+              label={en.schools.adminUsername}
               type="text"
               required
-              placeholder={en.schools.adminUsername}
               value={adminUsername}
               onChange={(e) => setAdminUsername(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm"
             />
-            <input
+            <Input
+              label={en.schools.adminEmail}
               type="email"
               required
-              placeholder={en.schools.adminEmail}
               value={adminEmail}
               onChange={(e) => setAdminEmail(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm"
             />
-            <input
+            <Input
+              label={en.schools.tempPassword}
               type="password"
               required
               minLength={8}
-              placeholder={en.schools.tempPassword}
               value={tempPassword}
               onChange={(e) => setTempPassword(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm"
             />
             <div className="sm:col-span-2">
-              <button
-                type="submit"
-                disabled={creating}
-                className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-              >
+              <Button type="submit" disabled={creating}>
                 {creating ? en.common.saving : en.schools.createButton}
-              </button>
+              </Button>
             </div>
           </form>
-        </section>
+        </Card>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900">{en.schools.title}</h2>
+        <Card>
+          <h2 className="pb-2 text-[15px] font-semibold text-[#0F172A]">{en.schools.title}</h2>
           {error ? (
-            <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
+            <p className="mb-3 rounded-lg bg-[#FEF2F2] px-3 py-2 text-[13px] font-medium text-[#B91C1C]">
+              {error}
+            </p>
           ) : null}
 
           {loading ? (
-            <p className="mt-4 text-sm text-slate-500">{en.common.loading}</p>
+            <TableSkeleton rows={4} />
           ) : schools.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-500">{en.common.empty}</p>
+            <EmptyState title={en.common.empty} />
           ) : (
-            <div className="mt-4 divide-y divide-slate-200">
+            <div>
               {schools.map((s) => (
-                <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <ListRow
+                  key={s.id}
+                  className="flex flex-wrap items-center justify-between gap-3"
+                >
                   <div>
-                    <p className="text-sm font-medium text-slate-900">
-                      {s.name} <span className="text-xs text-slate-500">({s.code})</span>
+                    <p className="text-[14px] font-medium text-[#0F172A]">
+                      {s.name} <span className="font-mono text-[12px] text-[#64748B]">({s.code})</span>
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-[12px] text-[#64748B]">
                       {s.status === "active" ? en.common.active : en.common.suspended}
                     </p>
                   </div>
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
                     onClick={() => void toggleStatus(s)}
-                    className="rounded-md border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    className="h-8 px-3 text-[12px]"
                   >
                     {s.status === "active" ? en.schools.suspend : en.schools.activate}
-                  </button>
-                </div>
+                  </Button>
+                </ListRow>
               ))}
             </div>
           )}
 
-          <div className="mt-4 flex items-center justify-between text-xs text-slate-600">
-            <button
+          <div className="mt-4 flex items-center justify-between border-t border-[#E2E8F0] pt-4 text-[13px] text-[#64748B]">
+            <Button
               type="button"
+              variant="secondary"
               disabled={page === 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
-              className="rounded border border-slate-300 px-2.5 py-1 disabled:opacity-40"
             >
               {en.common.previous}
-            </button>
+            </Button>
             <span>
               {en.common.pageOf} {page + 1} {en.common.of} {totalPages}
             </span>
-            <button
+            <Button
               type="button"
+              variant="secondary"
               disabled={page + 1 >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded border border-slate-300 px-2.5 py-1 disabled:opacity-40"
             >
               {en.common.next}
-            </button>
+            </Button>
           </div>
-        </section>
+        </Card>
       </div>
     </AppShell>
   );

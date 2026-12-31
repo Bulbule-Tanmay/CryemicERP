@@ -6,6 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
 import { TableSkeleton } from "@/components/Skeleton";
 import { useToast } from "@/components/ToastProvider";
+import { Button, Card, EmptyState, ListRow, PageTitle } from "@/components/ui";
 import { en } from "@/i18n/en";
 import { DOCUMENT_TYPE_LABELS, type DocumentType } from "@/lib/documents";
 import { getSupabaseClient } from "@/lib/supabase/client";
@@ -111,171 +112,161 @@ export default function DashboardPage() {
   }
 
   return (
-    <AppShell>
+    <AppShell wide>
       <div className="space-y-6">
-        <section className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-              {en.dashboard.welcome}, {data?.profile.full_name}
-            </h1>
-            <p className="mt-1 text-sm text-[var(--text-muted)]">
-              {data?.school
-                ? `${data.school.name} · ${en.roles[data.profile.role]}`
-                : en.dashboard.platformAdmin}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {role === "school_admin" || role === "clerk" ? (
-              <Link
-                href="/documents"
-                className="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-fg)] transition-colors duration-150 hover:bg-[var(--accent-hover)]"
-              >
-                + {en.dashboard.issueCertificate}
-              </Link>
-            ) : null}
-            {role === "school_admin" || role === "teacher" ? (
-              <Link
-                href="/attendance"
-                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-muted)]"
-              >
-                {en.dashboard.markAttendance}
-              </Link>
-            ) : null}
-            {role === "school_admin" || role === "clerk" ? (
-              <Link
-                href="/students"
-                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-muted)]"
-              >
-                + {en.dashboard.addStudent}
-              </Link>
-            ) : null}
-          </div>
-        </section>
+        <PageTitle
+          title={`${en.dashboard.welcome}, ${data?.profile.full_name ?? ""}`}
+          subtitle={
+            data?.school
+              ? `${data.school.name} · ${en.roles[data.profile.role]}`
+              : en.dashboard.platformAdmin
+          }
+          action={
+            <>
+              {role === "school_admin" || role === "clerk" ? (
+                <Link
+                  href="/documents"
+                  className="inline-flex h-10 items-center rounded-lg bg-[#2563EB] px-4 text-[14px] font-medium text-white transition-colors hover:bg-[#1D4ED8]"
+                >
+                  + {en.dashboard.issueCertificate}
+                </Link>
+              ) : null}
+              {role === "school_admin" || role === "teacher" ? (
+                <Link
+                  href="/attendance"
+                  className="inline-flex h-10 items-center rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 text-[14px] font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+                >
+                  {en.dashboard.markAttendance}
+                </Link>
+              ) : null}
+              {role === "school_admin" || role === "clerk" ? (
+                <Link
+                  href="/students"
+                  className="inline-flex h-10 items-center rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 text-[14px] font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+                >
+                  + {en.dashboard.addStudent}
+                </Link>
+              ) : null}
+            </>
+          }
+        />
 
         {role === "super_admin" ? (
-          <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-            <p className="text-sm text-[var(--text-muted)]">{en.dashboard.nextPhaseNote}</p>
+          <Card>
+            <p className="text-[14px] text-[#64748B]">{en.dashboard.nextPhaseNote}</p>
             <Link
               href="/schools"
-              className="mt-4 inline-block rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-fg)]"
+              className="mt-4 inline-flex h-10 items-center rounded-lg bg-[#2563EB] px-4 text-[14px] font-medium text-white hover:bg-[#1D4ED8]"
             >
               {en.nav.schools}
             </Link>
-          </section>
+          </Card>
         ) : (
           <div className="grid gap-6 lg:grid-cols-2">
             {canReviewLeave ? (
-              <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+              <Card>
+                <div className="flex items-center justify-between pb-2">
+                  <h2 className="text-[15px] font-semibold text-[#0F172A]">
                     {en.dashboard.pendingLeaveTitle}
                   </h2>
                   <Link
                     href="/leave"
-                    className="text-xs font-medium text-[var(--accent)] hover:underline"
+                    className="text-[13px] font-medium text-[#2563EB] hover:underline"
                   >
                     View all
                   </Link>
                 </div>
 
-                <div className="mt-4">
-                  {loadingLists ? (
-                    <TableSkeleton rows={3} />
-                  ) : pendingLeave.length === 0 ? (
-                    <p className="text-sm text-[var(--text-muted)]">
-                      {en.dashboard.noPendingLeave}
-                    </p>
-                  ) : (
-                    <div className="divide-y divide-[var(--border-subtle)]">
-                      {pendingLeave.map((item) => (
-                        <div
-                          key={item.id}
-                          className="flex flex-wrap items-center justify-between gap-2 py-3"
-                        >
-                          <div>
-                            <p className="text-sm font-medium text-[var(--text-primary)]">
-                              {item.students
-                                ? `${item.students.first_name} ${item.students.last_name}`
-                                : "—"}
-                            </p>
-                            <p className="font-mono-tabular text-xs text-[var(--text-muted)]">
-                              {item.start_date} – {item.end_date} · {item.reason}
-                            </p>
-                          </div>
-                          <div className="flex gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => void handleLeaveDecision(item.id, "approved")}
-                              className="rounded-md bg-[var(--accent)] px-2.5 py-1 text-xs font-medium text-[var(--accent-fg)]"
-                            >
-                              {en.leave.approve}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void handleLeaveDecision(item.id, "rejected")}
-                              className="rounded-md border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--bg-muted)]"
-                            >
-                              {en.leave.reject}
-                            </button>
-                          </div>
+                {loadingLists ? (
+                  <TableSkeleton rows={3} />
+                ) : pendingLeave.length === 0 ? (
+                  <EmptyState title={en.dashboard.noPendingLeave} />
+                ) : (
+                  <div>
+                    {pendingLeave.map((item) => (
+                      <ListRow
+                        key={item.id}
+                        className="flex flex-wrap items-center justify-between gap-2"
+                      >
+                        <div>
+                          <p className="text-[14px] font-medium text-[#0F172A]">
+                            {item.students
+                              ? `${item.students.first_name} ${item.students.last_name}`
+                              : "—"}
+                          </p>
+                          <p className="text-[12px] text-[#64748B]">
+                            {item.start_date} – {item.end_date} · {item.reason}
+                          </p>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </section>
+                        <div className="flex gap-1.5">
+                          <Button
+                            type="button"
+                            onClick={() => void handleLeaveDecision(item.id, "approved")}
+                            className="h-8 px-3 text-[12px]"
+                          >
+                            {en.leave.approve}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            onClick={() => void handleLeaveDecision(item.id, "rejected")}
+                            className="h-8 px-3 text-[12px]"
+                          >
+                            {en.leave.reject}
+                          </Button>
+                        </div>
+                      </ListRow>
+                    ))}
+                  </div>
+                )}
+              </Card>
             ) : null}
 
             {canViewDocs ? (
-              <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+              <Card>
+                <div className="flex items-center justify-between pb-2">
+                  <h2 className="text-[15px] font-semibold text-[#0F172A]">
                     {en.dashboard.recentDocsTitle}
                   </h2>
                   <Link
                     href="/documents"
-                    className="text-xs font-medium text-[var(--accent)] hover:underline"
+                    className="text-[13px] font-medium text-[#2563EB] hover:underline"
                   >
                     View all
                   </Link>
                 </div>
 
-                <div className="mt-4">
-                  {loadingLists ? (
-                    <TableSkeleton rows={3} />
-                  ) : recentDocs.length === 0 ? (
-                    <p className="text-sm text-[var(--text-muted)]">
-                      {en.dashboard.noRecentDocs}
-                    </p>
-                  ) : (
-                    <div className="divide-y divide-[var(--border-subtle)]">
-                      {recentDocs.map((doc) => (
-                        <div
-                          key={doc.id}
-                          className="flex items-center justify-between gap-2 py-3"
-                        >
-                          <div>
-                            <p className="text-sm font-medium text-[var(--text-primary)]">
-                              {doc.data_snapshot?.student_name ?? "—"}
-                            </p>
-                            <p className="text-xs text-[var(--text-muted)]">
-                              <span className="font-mono-tabular">{doc.serial_no}</span> ·{" "}
-                              {DOCUMENT_TYPE_LABELS[doc.type]}
-                            </p>
-                          </div>
-                          <Link
-                            href={`/document?id=${doc.id}&reprint=1`}
-                            className="rounded-md border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
-                          >
-                            {en.documents.openPrint}
-                          </Link>
+                {loadingLists ? (
+                  <TableSkeleton rows={3} />
+                ) : recentDocs.length === 0 ? (
+                  <EmptyState title={en.dashboard.noRecentDocs} />
+                ) : (
+                  <div>
+                    {recentDocs.map((doc) => (
+                      <ListRow
+                        key={doc.id}
+                        className="flex items-center justify-between gap-2"
+                      >
+                        <div>
+                          <p className="text-[14px] font-medium text-[#0F172A]">
+                            {doc.data_snapshot?.student_name ?? "—"}
+                          </p>
+                          <p className="text-[12px] text-[#64748B]">
+                            <span className="font-mono">{doc.serial_no}</span> ·{" "}
+                            {DOCUMENT_TYPE_LABELS[doc.type]}
+                          </p>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </section>
+                        <Link
+                          href={`/document?id=${doc.id}&reprint=1`}
+                          className="inline-flex h-8 items-center rounded-lg border border-[#E2E8F0] px-3 text-[12px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                        >
+                          {en.documents.openPrint}
+                        </Link>
+                      </ListRow>
+                    ))}
+                  </div>
+                )}
+              </Card>
             ) : null}
           </div>
         )}

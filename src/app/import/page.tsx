@@ -4,6 +4,7 @@ import { useState } from "react";
 import * as XLSX from "xlsx";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
+import { Button, Card, PageTitle } from "@/components/ui";
 import { en } from "@/i18n/en";
 import {
   parseStudentImportRows,
@@ -89,61 +90,73 @@ export default function ImportStudentsPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div>
-          <h1 className="text-lg font-semibold text-slate-900">{en.importStudents.title}</h1>
-          <p className="mt-1 text-xs text-slate-600">{en.importStudents.instructions}</p>
-        </div>
-
-        <input
-          type="file"
-          accept=".xlsx,.xls,.csv"
-          onChange={(e) => void handleFileChange(e.target.files?.[0])}
-          className="text-sm"
+      <div className="space-y-6">
+        <PageTitle
+          title={en.importStudents.title}
+          subtitle={en.importStudents.instructions}
         />
 
-        {error ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
-        ) : null}
-
-        {importedCount !== null ? (
-          <p className="rounded-md bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
-            {en.importStudents.donePrefix} {importedCount}
-          </p>
-        ) : null}
-
-        {parsed ? (
-          <div className="space-y-4">
-            <div className="flex flex-wrap gap-4 text-sm">
-              <p className="font-medium text-emerald-700">
-                {en.importStudents.validCount} {parsed.validRows.length}
-              </p>
-              <p className="font-medium text-red-700">
-                {en.importStudents.errorCount} {parsed.errors.length}
-              </p>
-            </div>
-
-            {parsed.errors.length > 0 ? (
-              <div className="max-h-60 overflow-y-auto rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-800">
-                {parsed.errors.map((err, idx) => (
-                  <p key={`${err.rowNumber}-${idx}`}>
-                    {en.importStudents.rowLabel} {err.rowNumber} ({err.admission_no || "—"}):{" "}
-                    {err.reason}
-                  </p>
-                ))}
-              </div>
-            ) : null}
-
-            <button
-              type="button"
-              disabled={importing || parsed.validRows.length === 0}
-              onClick={() => void handleImport()}
-              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+        <Card className="space-y-5">
+          <div>
+            <label
+              htmlFor="excel-file"
+              className="mb-1.5 block text-[13px] font-medium text-[#0F172A]"
             >
-              {importing ? en.importStudents.importing : en.importStudents.importButton}
-            </button>
+              Spreadsheet (.xlsx, .xls, .csv)
+            </label>
+            <input
+              id="excel-file"
+              type="file"
+              accept=".xlsx,.xls,.csv"
+              onChange={(e) => void handleFileChange(e.target.files?.[0])}
+              className="text-[14px] text-[#64748B]"
+            />
           </div>
-        ) : null}
+
+          {error ? (
+            <p className="rounded-lg bg-[#FEF2F2] px-3 py-2 text-[13px] font-medium text-[#B91C1C]">
+              {error}
+            </p>
+          ) : null}
+
+          {importedCount !== null ? (
+            <p className="rounded-lg bg-[#EFF6FF] px-3 py-2 text-[13px] font-medium text-[#1D4ED8]">
+              {en.importStudents.donePrefix} {importedCount}
+            </p>
+          ) : null}
+
+          {parsed ? (
+            <div className="space-y-4">
+              <div className="flex flex-wrap gap-3 text-[13px] font-medium">
+                <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-[#1D4ED8]">
+                  {en.importStudents.validCount} {parsed.validRows.length}
+                </span>
+                <span className="rounded-full bg-[#FDE8E9] px-3 py-1 text-[#A8202B]">
+                  {en.importStudents.errorCount} {parsed.errors.length}
+                </span>
+              </div>
+
+              {parsed.errors.length > 0 ? (
+                <div className="max-h-60 overflow-y-auto rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-[13px] text-[#B91C1C]">
+                  {parsed.errors.map((err, idx) => (
+                    <p key={`${err.rowNumber}-${idx}`}>
+                      {en.importStudents.rowLabel} {err.rowNumber} ({err.admission_no || "—"}):{" "}
+                      {err.reason}
+                    </p>
+                  ))}
+                </div>
+              ) : null}
+
+              <Button
+                type="button"
+                disabled={importing || parsed.validRows.length === 0}
+                onClick={() => void handleImport()}
+              >
+                {importing ? en.importStudents.importing : en.importStudents.importButton}
+              </Button>
+            </div>
+          ) : null}
+        </Card>
       </div>
     </AppShell>
   );

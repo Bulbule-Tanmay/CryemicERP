@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
+import { TableSkeleton } from "@/components/Skeleton";
+import { Button, Card, EmptyState, Input, ListRow, PageTitle } from "@/components/ui";
 import { en } from "@/i18n/en";
 import { getSupabaseClient } from "@/lib/supabase/client";
 
@@ -153,112 +155,109 @@ export default function ClassesPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <h1 className="text-lg font-semibold text-slate-900">{en.classes.title}</h1>
+        <PageTitle title={en.classes.title} />
         {error ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
+          <p className="rounded-lg bg-[#FEF2F2] px-3 py-2 text-[13px] font-medium text-[#B91C1C]">
+            {error}
+          </p>
         ) : null}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900">{en.classes.yearsTitle}</h2>
-          <form onSubmit={addYear} className="mt-3 grid gap-2 sm:grid-cols-4">
-            <input
+        <Card>
+          <h2 className="text-[15px] font-semibold text-[#0F172A]">{en.classes.yearsTitle}</h2>
+          <form onSubmit={addYear} className="mt-3 grid gap-3 sm:grid-cols-4">
+            <Input
+              label={en.classes.yearName}
               type="text"
               required
-              placeholder={en.classes.yearName}
               value={yearName}
               onChange={(e) => setYearName(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
             />
-            <input
+            <Input
+              label={en.classes.startDate}
               type="date"
               required
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
             />
-            <input
+            <Input
+              label={en.classes.endDate}
               type="date"
               required
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
             />
-            <button
-              type="submit"
-              className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
-            >
-              {en.common.create}
-            </button>
+            <div className="flex items-end">
+              <Button type="submit" className="w-full">
+                {en.common.create}
+              </Button>
+            </div>
           </form>
 
-          {loading ? (
-            <p className="mt-3 text-sm text-slate-500">{en.common.loading}</p>
-          ) : years.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500">{en.common.empty}</p>
-          ) : (
-            <div className="mt-4 divide-y divide-slate-200">
-              {years.map((y) => (
-                <div key={y.id} className="flex items-center justify-between py-2 text-sm">
+          <div className="mt-4">
+            {loading ? (
+              <TableSkeleton rows={3} />
+            ) : years.length === 0 ? (
+              <EmptyState title={en.common.empty} />
+            ) : (
+              years.map((y) => (
+                <ListRow key={y.id} className="flex items-center justify-between gap-2 text-[14px]">
                   <div>
-                    <span className="font-medium">{y.name}</span>{" "}
-                    <span className="text-xs text-slate-500">
+                    <span className="font-medium text-[#0F172A]">{y.name}</span>{" "}
+                    <span className="text-[12px] text-[#64748B]">
                       ({y.start_date} – {y.end_date})
                     </span>
                   </div>
                   {y.is_current ? (
-                    <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                    <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12px] font-medium text-[#1D4ED8]">
                       {en.classes.currentBadge}
                     </span>
                   ) : (
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
                       onClick={() => void setCurrentYear(y.id)}
-                      className="rounded border border-slate-300 px-2.5 py-1 text-xs"
+                      className="h-8 px-3 text-[12px]"
                     >
                       {en.classes.setCurrent}
-                    </button>
+                    </Button>
                   )}
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+                </ListRow>
+              ))
+            )}
+          </div>
+        </Card>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900">{en.classes.classesTitle}</h2>
-          <form onSubmit={addClass} className="mt-3 flex gap-2">
-            <input
-              type="text"
-              required
-              placeholder={en.classes.className}
-              value={className}
-              onChange={(e) => setClassName(e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
-            />
-            <button
-              type="submit"
-              className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
-            >
-              {en.common.create}
-            </button>
+        <Card>
+          <h2 className="text-[15px] font-semibold text-[#0F172A]">{en.classes.classesTitle}</h2>
+          <form onSubmit={addClass} className="mt-3 flex flex-wrap items-end gap-3">
+            <div className="min-w-48 flex-1">
+              <Input
+                label={en.classes.className}
+                type="text"
+                required
+                value={className}
+                onChange={(e) => setClassName(e.target.value)}
+              />
+            </div>
+            <Button type="submit">{en.common.create}</Button>
           </form>
 
-          {classes.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500">{en.common.empty}</p>
-          ) : (
-            <div className="mt-4 divide-y divide-slate-200">
-              {classes.map((c) => {
+          <div className="mt-4">
+            {classes.length === 0 ? (
+              <EmptyState title={en.common.empty} />
+            ) : (
+              classes.map((c) => {
                 const clsSections = sections.filter((s) => s.class_id === c.id);
                 return (
-                  <div key={c.id} className="py-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                  <ListRow key={c.id}>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="text-sm font-medium text-slate-900">{c.name}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-[14px] font-medium text-[#0F172A]">{c.name}</p>
+                        <p className="text-[12px] text-[#64748B]">
                           {clsSections.map((s) => s.name).join(", ") || en.common.empty}
                         </p>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex items-center gap-2">
                         <input
                           type="text"
                           placeholder={en.classes.sectionName}
@@ -266,23 +265,24 @@ export default function ClassesPage() {
                           onChange={(e) =>
                             setSectionInputs((prev) => ({ ...prev, [c.id]: e.target.value }))
                           }
-                          className="w-28 rounded-md border border-slate-300 px-2 py-1 text-xs"
+                          className="h-9 w-28 rounded-lg border border-[#E2E8F0] px-2.5 text-[13px]"
                         />
-                        <button
+                        <Button
                           type="button"
+                          variant="secondary"
                           onClick={() => void addSection(c.id)}
-                          className="rounded border border-slate-300 px-2.5 py-1 text-xs"
+                          className="h-9 px-3 text-[12px]"
                         >
                           {en.classes.addSection}
-                        </button>
+                        </Button>
                       </div>
                     </div>
-                  </div>
+                  </ListRow>
                 );
-              })}
-            </div>
-          )}
-        </section>
+              })
+            )}
+          </div>
+        </Card>
       </div>
     </AppShell>
   );
