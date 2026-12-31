@@ -2,20 +2,21 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-const schemaSql = fs.readFileSync(
-  path.resolve(process.cwd(), "supabase/migrations/0001_initial_schema.sql"),
-  "utf8"
-);
-const rlsSql = fs.readFileSync(
-  path.resolve(process.cwd(), "supabase/migrations/0002_rls_policies.sql"),
-  "utf8"
-);
+const schemaSql =
+  fs.readFileSync(path.resolve(process.cwd(), "supabase/migrations/0001_initial_schema.sql"), "utf8") +
+  "\n" +
+  fs.readFileSync(path.resolve(process.cwd(), "supabase/migrations/0007_exams_calendar_timetable.sql"), "utf8");
+
+const rlsSql =
+  fs.readFileSync(path.resolve(process.cwd(), "supabase/migrations/0002_rls_policies.sql"), "utf8") +
+  "\n" +
+  fs.readFileSync(path.resolve(process.cwd(), "supabase/migrations/0007_exams_calendar_timetable.sql"), "utf8");
 
 describe("Database schema and RLS invariants", () => {
   const tableMatches = [...schemaSql.matchAll(/create table public\.([a-z_]+)\s*\(/g)];
   const tableNames = tableMatches.map((m) => m[1]!);
 
-  it("defines all expected core tables", () => {
+  it("defines all expected core and module tables", () => {
     const expected = [
       "schools",
       "academic_years",
@@ -36,6 +37,11 @@ describe("Database schema and RLS invariants", () => {
       "notices",
       "consents",
       "audit_logs",
+      "exams",
+      "exam_subjects",
+      "student_marks",
+      "calendar_events",
+      "timetable_slots",
     ];
     for (const table of expected) {
       expect(tableNames).toContain(table);

@@ -28,6 +28,9 @@
   - Added installable PWA (`public/manifest.json`, `public/icon.svg`, `public/sw.js` caching only static shell assets and never student/API data, `SwRegister.tsx`).
   - Built `/export` (School Admin JSON data export), `/privacy`, `/terms`.
   - Added `docs/BACKUP_AND_RESTORE.md`, `docs/DEPLOY_VERCEL.md`, and `docs/school-agreement.md`.
+- **Additional Modules (Exams & Marks, School Calendar, Class Timetable):**
+  - Added `supabase/migrations/0007_exams_calendar_timetable.sql` (`exams`, `exam_subjects`, `student_marks`, `calendar_events`, `timetable_slots` with default-deny RLS and grants).
+  - Built `/exams`, `/calendar`, and `/timetable` with role-scoped navigation, icons, and `src/i18n/en.ts` strings.
 
 ## Decisions
 - Static export only (`output: "export"`, `images: { unoptimized: true }`); no Next.js server runtime or middleware.

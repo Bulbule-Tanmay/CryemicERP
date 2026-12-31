@@ -19,11 +19,18 @@ describe("role navigation and route access", () => {
       "students",
       "documents",
       "attendance",
+      "exams",
+      "calendar",
+      "timetable",
       "leave",
       "notices",
       "settings",
       "changePassword",
     ]);
+    expect(canAccessRoute("school_admin", "/exams", true)).toBe(true);
+    expect(canAccessRoute("teacher", "/timetable", true)).toBe(true);
+    expect(canAccessRoute("student_parent", "/calendar", true)).toBe(true);
+    expect(canAccessRoute("clerk", "/exams", true)).toBe(false);
     expect(canAccessRoute("school_admin", "/settings", true)).toBe(true);
     expect(canAccessRoute("school_admin", "/export", true)).toBe(true);
     expect(canAccessRoute("clerk", "/export", true)).toBe(false);

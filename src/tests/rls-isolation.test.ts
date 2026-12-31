@@ -80,5 +80,35 @@ describe.skipIf(!hasLiveEnv)("Live Supabase RLS cross-school isolation", () => {
       marked_by: createdUserIds[0]!,
     });
     expect(attendanceErr).not.toBeNull();
+
+    // Verify 0007 module tables if migration 0007 has been applied
+    const { error: probeErr } = await admin.from("exams").select("id").limit(1);
+    if (!probeErr) {
+      const { data: readExams } = await clientA.from("exams").select("id").eq("school_id", SCHOOL_B);
+      expect(readExams ?? []).toHaveLength(0);
+
+      const { error: writeCalErr } = await clientA.from("calendar_events").insert({
+        school_id: SCHOOL_B,
+        academic_year_id: "22222222-aaaa-2222-2222-222222222222",
+        title: "Cross-school blocked",
+        event_type: "event",
+        start_date: "2026-12-31",
+        end_date: "2026-12-31",
+        created_by: createdUserIds[0]!,
+      });
+      expect(writeCalErr).not.toBeNull();
+
+      const { error: writeSlotErr } = await clientA.from("timetable_slots").insert({
+        school_id: SCHOOL_B,
+        academic_year_id: "22222222-aaaa-2222-2222-222222222222",
+        class_id: "22222222-bbbb-2222-2222-222222222222",
+        day_of_week: 1,
+        period_no: 1,
+        start_time: "09:00",
+        end_time: "09:45",
+        subject_name: "Blocked",
+      });
+      expect(writeSlotErr).not.toBeNull();
+    }
   });
 });

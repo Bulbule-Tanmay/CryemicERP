@@ -40,6 +40,9 @@ export type NavKey =
   | "documents"
   | "templates"
   | "attendance"
+  | "exams"
+  | "calendar"
+  | "timetable"
   | "leave"
   | "notices"
   | "export"
@@ -69,6 +72,9 @@ export function getNavItems(role: UserRole, clerkEnabled: boolean): NavItem[] {
       { key: "students", href: "/students", group: "workspace" },
       { key: "documents", href: "/documents", group: "workspace" },
       { key: "attendance", href: "/attendance", group: "workspace" },
+      { key: "exams", href: "/exams", group: "workspace" },
+      { key: "calendar", href: "/calendar", group: "workspace" },
+      { key: "timetable", href: "/timetable", group: "workspace" },
       { key: "leave", href: "/leave", group: "workspace" },
       { key: "notices", href: "/notices", group: "workspace" },
       { key: "settings", href: "/settings", group: "admin" },
@@ -90,6 +96,9 @@ export function getNavItems(role: UserRole, clerkEnabled: boolean): NavItem[] {
     return [
       { key: "dashboard", href: "/dashboard", group: "workspace" },
       { key: "attendance", href: "/attendance", group: "workspace" },
+      { key: "exams", href: "/exams", group: "workspace" },
+      { key: "calendar", href: "/calendar", group: "workspace" },
+      { key: "timetable", href: "/timetable", group: "workspace" },
       { key: "leave", href: "/leave", group: "workspace" },
       { key: "notices", href: "/notices", group: "workspace" },
       { key: "students", href: "/students", group: "workspace" },
@@ -100,6 +109,9 @@ export function getNavItems(role: UserRole, clerkEnabled: boolean): NavItem[] {
   return [
     { key: "dashboard", href: "/dashboard", group: "workspace" },
     { key: "attendance", href: "/attendance", group: "workspace" },
+    { key: "exams", href: "/exams", group: "workspace" },
+    { key: "calendar", href: "/calendar", group: "workspace" },
+    { key: "timetable", href: "/timetable", group: "workspace" },
     { key: "documents", href: "/documents", group: "workspace" },
     { key: "leave", href: "/leave", group: "workspace" },
     { key: "notices", href: "/notices", group: "workspace" },
@@ -145,7 +157,14 @@ export function canAccessRoute(
   if (normalized === "/documents" || normalized === "/document") {
     return role === "school_admin" || role === "clerk" || role === "student_parent";
   }
-  if (normalized === "/attendance" || normalized === "/leave" || normalized === "/notices") {
+  if (
+    normalized === "/attendance" ||
+    normalized === "/leave" ||
+    normalized === "/notices" ||
+    normalized === "/exams" ||
+    normalized === "/calendar" ||
+    normalized === "/timetable"
+  ) {
     return role === "school_admin" || role === "teacher" || role === "student_parent";
   }
   if (normalized === "/dashboard") {
