@@ -16,6 +16,7 @@ import {
   type AttendanceStatusValue,
 } from "@/components/ui";
 import { en } from "@/i18n/en";
+import { localDateISO } from "@/lib/dates";
 import { getSupabaseClient } from "@/lib/supabase/client";
 
 interface ClassOption {
@@ -52,7 +53,7 @@ export default function AttendancePage() {
   const role = data?.profile.role;
   const isParent = role === "student_parent";
 
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => localDateISO());
   const [classes, setClasses] = useState<ClassOption[]>([]);
   const [classId, setClassId] = useState("");
   const [roster, setRoster] = useState<RosterStudent[]>([]);
@@ -110,7 +111,10 @@ export default function AttendancePage() {
 
       const { data: enr, error: enrErr } = await supabase
         .from("enrollments")
-        .select("roll_no, student_id, students(id, admission_no, first_name, last_name)")
+        .select(
+          "roll_no, student_id, students(id, admission_no, first_name, last_name), academic_years!inner(is_current)"
+        )
+        .eq("academic_years.is_current", true)
         .eq("school_id", schoolId)
         .eq("class_id", classId);
       if (enrErr) {

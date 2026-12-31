@@ -25,6 +25,7 @@ import {
   type DocumentType,
   type TemplateFieldDef,
 } from "@/lib/documents";
+import { localDateISO } from "@/lib/dates";
 import { getSupabaseClient } from "@/lib/supabase/client";
 
 interface StudentOption {
@@ -173,7 +174,8 @@ export default function DocumentsPage() {
     const [{ data: enr }, { data: guardians }] = await Promise.all([
       supabase
         .from("enrollments")
-        .select("classes(name), academic_years(name)")
+        .select("classes(name), academic_years!inner(name, is_current)")
+        .eq("academic_years.is_current", true)
         .eq("school_id", schoolId)
         .eq("student_id", st.id)
         .limit(1)
@@ -197,7 +199,7 @@ export default function DocumentsPage() {
       dob: st.dob,
       dob_in_words: dobToWords(st.dob),
       admission_date: st.admission_date,
-      leaving_date: new Date().toISOString().slice(0, 10),
+      leaving_date: localDateISO(),
       phone: st.phone,
       address: st.address,
       class: className,

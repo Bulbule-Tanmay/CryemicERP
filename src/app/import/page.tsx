@@ -59,29 +59,15 @@ export default function ImportStudentsPage() {
     setError(null);
     try {
       const supabase = getSupabaseClient();
-      const payload = parsed.validRows.map((r) => ({
-        school_id: schoolId,
-        admission_no: r.admission_no,
-        first_name: r.first_name,
-        middle_name: r.middle_name,
-        last_name: r.last_name,
-        gender: r.gender,
-        dob: r.dob,
-        address: r.address,
-        phone: r.phone,
-        admission_date: r.admission_date,
-      }));
-
-      const { data: inserted, error: insErr } = await supabase
-        .from("students")
-        .insert(payload)
-        .select("id");
+      const { data: imported, error: insErr } = await supabase.rpc("import_students", {
+        p_rows: parsed.validRows,
+      });
 
       if (insErr) {
         setError(insErr.message);
         return;
       }
-      setImportedCount(inserted?.length ?? payload.length);
+      setImportedCount(imported as number);
       setParsed(null);
     } finally {
       setImporting(false);

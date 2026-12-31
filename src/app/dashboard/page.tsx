@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { AttendanceOverview } from "@/components/AttendanceOverview";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/components/AuthProvider";
 import { TableSkeleton } from "@/components/Skeleton";
@@ -150,6 +151,8 @@ export default function DashboardPage() {
             </>
           }
         />
+
+        {role === "school_admin" ? <AttendanceOverview /> : null}
 
         {role === "super_admin" ? (
           <Card>
