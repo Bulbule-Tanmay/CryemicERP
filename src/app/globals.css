@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --bg-page: #ffffff;
+  --text-primary: #14213d;
+  --text-muted: #666d7a;
+  --border-divider: #eceef1;
+  --status-present-text: #14213d;
+  --status-present-bg: #eef0f4;
+  --status-late-text: #8a5300;
+  --status-late-bg: #fdf0d5;
+  --status-absent-text: #a8202b;
+  --status-absent-bg: #fde8e9;
+  /* Aliases for existing un-migrated pages until approved */
+  --bg-canvas: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-muted: #eef0f4;
+  --border-subtle: #eceef1;
+  --accent: #14213d;
+  --accent-hover: #1d2f56;
+  --accent-fg: #ffffff;
+  --danger: #a8202b;
+  --danger-soft: #fde8e9;
+}
+
+body {
+  background-color: #ffffff;
+  color: #14213d;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+input,
+select,
+textarea {
+  background-color: #ffffff;
+  color: #14213d;
+  color-scheme: light;
+}
+
+@media print {
+  header,
+  nav,
+  aside,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .print-a4 {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 16mm;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  .print-id-card {
+    width: 85.6mm;
+    height: 54mm;
+    page-break-inside: avoid;
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env.*.local
+supabase/.temp/
+.wrangler/
+coverage/
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
