@@ -146,6 +146,33 @@ export default function SettingsPage() {
     await loadSettingsData();
   }
 
+  async function uploadSignature(sig: Signatory, file: File | undefined) {
+    if (!school || !file) return;
+    if (!["image/png", "image/jpeg"].includes(file.type) || file.size > 500_000) {
+      setError(en.settings.signatureInvalid);
+      return;
+    }
+    setError(null);
+    const supabase = getSupabaseClient();
+    // New path every time, so already issued documents keep their old signature.
+    const ext = file.type === "image/png" ? "png" : "jpg";
+    const path = `${school.id}/signatures/${sig.id}-${Date.now()}.${ext}`;
+    const { error: upErr } = await supabase.storage.from("school-files").upload(path, file);
+    if (upErr) {
+      setError(upErr.message);
+      return;
+    }
+    const { error: dbErr } = await supabase
+      .from("signatories")
+      .update({ signature_path: path })
+      .eq("id", sig.id);
+    if (dbErr) {
+      setError(dbErr.message);
+      return;
+    }
+    await loadSettingsData();
+  }
+
   async function toggleSignatory(sig: Signatory) {
     const supabase = getSupabaseClient();
     await supabase.from("signatories").update({ active: !sig.active }).eq("id", sig.id);
@@ -325,6 +352,15 @@ export default function SettingsPage() {
                     <span className="font-medium text-[#0F172A]">{sig.name}</span>{" "}
                     <span className="text-[12px] text-[#64748B]">({sig.designation})</span>
                   </div>
+                  <label className="ml-auto cursor-pointer text-[12px] font-medium text-[#2563EB]">
+                    {sig.signature_path ? en.settings.replaceSignature : en.settings.uploadSignature}
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg"
+                      className="sr-only"
+                      onChange={(e) => void uploadSignature(sig, e.target.files?.[0])}
+                    />
+                  </label>
                   <Button
                     type="button"
                     variant="secondary"

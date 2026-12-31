@@ -40,6 +40,18 @@ function DocumentPrintInner() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [signatureUrl, setSignatureUrl] = useState<string | null>(null);
+  const signaturePath = doc?.signatory_snapshot?.signature_path;
+
+  useEffect(() => {
+    setSignatureUrl(null);
+    if (!signaturePath) return;
+    void getSupabaseClient()
+      .storage.from("school-files")
+      .createSignedUrl(signaturePath, 3600)
+      .then(({ data: signed }) => setSignatureUrl(signed?.signedUrl ?? null));
+  }, [signaturePath]);
+
   const loadDoc = useCallback(async () => {
     if (!docId || !school) {
       setLoading(false);
@@ -181,6 +193,10 @@ function DocumentPrintInner() {
 
           <footer className="mt-16 flex justify-end">
             <div className="text-right text-xs text-[#0F172A]">
+              {signatureUrl && doc.status === "issued" ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={signatureUrl} alt="" className="ml-auto h-12 max-w-40 object-contain" />
+              ) : null}
               <p className="font-semibold">{doc.signatory_snapshot?.name ?? ""}</p>
               <p className="text-[#64748B]">{doc.signatory_snapshot?.designation ?? ""}</p>
             </div>
